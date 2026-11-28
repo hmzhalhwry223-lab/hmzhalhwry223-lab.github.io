@@ -563,5 +563,47 @@ $("lang").addEventListener("change", e => {
 
 applyLang(); render(); loadProducts();
 </script>
+  <script>
+(function () {
+  var st = document.createElement("style");
+  st.textContent = "#nOrd{position:relative}#nOrd .bdg{position:absolute;top:-4px;left:calc(50% + 4px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;line-height:1}";
+  document.head.appendChild(st);
+
+  async function check() {
+    if (!user || !token) return;
+    try {
+      var d = await api("/api/orders", undefined, true);
+      var mine = me().toLowerCase(), n = 0;
+      d.orders.forEach(function (o) {
+        if (o.disputed) return;
+        var isS = String(o.seller).toLowerCase() === mine;
+        var isB = String(o.buyer).toLowerCase() === mine;
+        if ((isS && o.status === "paid") || (isB && o.status === "shipped")) n++;
+      });
+      var el = document.getElementById("ordBdg");
+      if (!n) { if (el) el.remove(); return; }
+      if (!el) {
+        el = document.createElement("i");
+        el.id = "ordBdg"; el.className = "bdg";
+        document.getElementById("nOrd").appendChild(el);
+      }
+      el.textContent = n > 9 ? "9+" : String(n);
+    } catch (e) {}
+  }
+
+  // أول ما يسجّل الدخول
+  var w = setInterval(function () { if (user) { clearInterval(w); check(); } }, 1500);
+  // تحديث كل دقيقة وعند الرجوع للتطبيق
+  setInterval(check, 60000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
+  // بعد "تم الشحن" أو "تأكيد الاستلام"
+  var so = setOrder;
+  setOrder = function () {
+    var r = so.apply(this, arguments);
+    Promise.resolve(r).then(check);
+    return r;
+  };
+})();
+  </script>
 </body>
 </html>
