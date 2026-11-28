@@ -187,6 +187,8 @@ en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or servic
 
 Object.assign(TX.ar, {dispute:"⚠️ في مشكلة بالطلب",disputed:"الطلب قيد المراجعة والمبلغ معلّق",autoB:"سيُحوَّل المبلغ للتاجر تلقائياً بعد {n} يوم إن لم تؤكد الاستلام",autoS:"سيُحوَّل لك المبلغ تلقائياً بعد {n} يوم إن لم يُفتح نزاع",d_not_received:"لم أستلم الطلب",d_not_as_described:"الطلب مختلف عن الوصف",d_other:"سبب آخر",dNotice:"سيتم تعليق تحويل المبلغ للتاجر لحين مراجعة المشكلة.",dSend:"إرسال",dDone:"✓ وصلنا بلاغك وعلّقنا تحويل المبلغ. سنتواصل معك."});
 Object.assign(TX.en, {dispute:"⚠️ Problem with this order",disputed:"Order under review, payment on hold",autoB:"Payment goes to the seller automatically in {n} day(s) unless you confirm receipt",autoS:"You will be paid automatically in {n} day(s) unless a dispute is opened",d_not_received:"I did not receive it",d_not_as_described:"Not as described",d_other:"Other",dNotice:"Payment to the seller will be held until we review the problem.",dSend:"Send",dDone:"✓ Report received and payment put on hold. We will contact you."});
+Object.assign(TX.ar, {st_cancelled:"ملغي (تم الاسترداد)",dueB:"إذا ما شحن التاجر خلال {n} يوم يُسترد لك المبلغ تلقائياً",dueS:"اشحن الطلب خلال {n} يوم وإلا يُسترد المبلغ للمشتري"});
+Object.assign(TX.en, {st_cancelled:"Cancelled (refunded)",dueB:"If the seller does not ship within {n} day(s), you are refunded automatically",dueS:"Ship within {n} day(s) or the buyer is refunded"});
 
 /* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
@@ -466,7 +468,8 @@ async function openOrders() {
       const sh = parseShip(o.ship);
       const shipHtml = sh ? `<div class="shipbox"><b>${esc(t("sTo"))}:</b> ${esc(sh.name)} • <a href="tel:${esc(sh.phone)}">${esc(sh.phone)}</a><br>${esc(sh.city)}، ${esc(sh.addr)}${sh.note ? `<br><span class="own">${esc(sh.note)}</span>` : ""}</div>` : "";
       const left = o.status === "shipped" && o.shipped_at ? Math.max(0, Math.ceil(7 - (Date.now() - new Date(o.shipped_at)) / 864e5)) : null;
-      const info = o.disputed ? "⚠️ " + t("disputed") : left !== null ? t(isBuyer ? "autoB" : "autoS").replace("{n}", left) : "";
+      const dueLeft = o.status === "paid" ? Math.max(0, Math.ceil(10 - (Date.now() - new Date(o.created_at)) / 864e5)) : null;
+      const info = o.disputed ? "⚠️ " + t("disputed") : left !== null ? t(isBuyer ? "autoB" : "autoS").replace("{n}", left) : dueLeft !== null ? t(isBuyer ? "dueB" : "dueS").replace("{n}", dueLeft) : "";
       const canDispute = isBuyer && !o.disputed && (o.status === "paid" || o.status === "shipped");
       const payNote = isSeller && o.status === "received"
         ? (o.payout_status === "paid" ? t("payOk") : o.payout_status === "failed" ? t("payFail") : t("payWait")) : "";
