@@ -332,7 +332,7 @@ function render() {
           <div class="ds">${esc(p.desc)}</div>
           <div class="own">${esc(p.owner)} • ${esc(catLabel(p.cat))}</div>
           <div class="pr">${p.amount} ${unit()}</div>
-          <div class="row"><button class="soft" data-open="${esc(p.id)}">${esc(t("open"))}</button><button class="gold s" data-cart="${esc(p.id)}">${esc(t("addCart"))}</button></div>
+          ${isMine(p) ? "" : `<div class="row"><button class="soft" data-open="${esc(p.id)}">${esc(t("open"))}</button><button class="gold s" data-cart="${esc(p.id)}">${esc(t("addCart"))}</button></div>`}
         </div></article>`).join("");
   if (openId) showDetail(openId, true);
 }
@@ -349,7 +349,7 @@ function showDetail(id, keepScroll) {
     <div class="spec"><span>${esc(t("price"))}</span><strong>${p.amount} ${unit()}</strong></div>
     <div class="spec"><span>${esc(t("cat"))}</span><strong>${esc(catLabel(p.cat))}</strong></div>
     <div class="spec"><span>${esc(t("seller"))}</span><strong>${esc(p.owner)}</strong></div>
-    <div class="row" style="margin-top:14px"><button class="pay" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>
+    ${isMine(p) ? "" : `<div class="row" style="margin-top:14px"><button class="pay" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
     ${isMine(p) ? `<button class="del" data-del="${esc(p.id)}">${esc(t("del"))}</button>` : `<button class="rep" data-report="${esc(p.id)}">${esc(t("report"))}</button>`}
   </div>`;
   if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -360,6 +360,7 @@ function renderCartLabel() { $("tCart").textContent = `${t("cart")} (${cart.leng
 /* ============ Cart ============ */
 function addToCart(id) {
   const p = products.find(x => x.id === id); if (!p) return;
+  if (isMine(p)) return;
   if (cart.some(i => i.id === id)) return;
   if (cart.length && cart[0].owner.toLowerCase() !== p.owner.toLowerCase()) { modal(t("cart"), `<p>${esc(t("oneSeller"))}</p>`); return; }
   cart.push({ id: p.id, title: p.title, amount: p.amount, owner: p.owner });
@@ -379,6 +380,7 @@ function payCart() {
 }
 function payOne(id) {
   const p = products.find(x => x.id === id); if (!p) return;
+  if (isMine(p)) return;
   askShip(ship => pay(p.amount, "PiPrime: " + p.title, { itemIds: [p.id], seller: p.owner, ship }));
 }
 
@@ -604,9 +606,6 @@ applyLang(); render(); loadProducts();
     return r;
   };
 })();
-  </script>
-  <script>
-setTimeout(function () { if (!user && hasPi()) connect(); }, 800);
   </script>
   <script>
 setTimeout(function () { if (!user && hasPi()) connect(); }, 800);
