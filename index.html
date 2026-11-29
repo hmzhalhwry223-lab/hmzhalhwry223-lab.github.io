@@ -195,6 +195,8 @@ Object.assign(TX.ar, {st_cancelled:"ملغي (تم الاسترداد)",st_refun
 Object.assign(TX.en, {st_cancelled:"Cancelled (refunded)",st_refunding:"Cancelled (refund in progress)",st_refundWait:"Cancelled (refund pending, will retry automatically)",dueB:"If the seller does not ship within {n} day(s), you are refunded automatically",dueS:"Ship within {n} day(s) or the buyer is refunded"});
 Object.assign(TX.ar, {stock:"متوفر",soldOut:"نفدت الكمية",qty:"الكمية المتوفرة *"});
 Object.assign(TX.en, {stock:"In stock",soldOut:"Sold out",qty:"Available quantity *"});
+Object.assign(TX.ar, {trT:"بيانات الشحن",trCarrier:"شركة الشحن *",trNum:"رقم التتبع *",trGo:"تأكيد الشحن",trNeed:"اكتب شركة الشحن ورقم التتبع (4 خانات على الأقل).",trShow:"الشحن"});
+Object.assign(TX.en, {trT:"Shipping details",trCarrier:"Carrier *",trNum:"Tracking number *",trGo:"Confirm shipped",trNeed:"Enter the carrier and a tracking number (4+ characters).",trShow:"Shipping"});
 
 /* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
@@ -488,6 +490,7 @@ async function openOrders() {
       const other = isBuyer ? o.seller : o.buyer;
       const sh = parseShip(o.ship);
       const shipHtml = sh ? `<div class="shipbox"><b>${esc(t("sTo"))}:</b> ${esc(sh.name)} • <a href="tel:${esc(sh.phone)}">${esc(sh.phone)}</a><br>${esc(sh.city)}، ${esc(sh.addr)}${sh.note ? `<br><span class="own">${esc(sh.note)}</span>` : ""}</div>` : "";
+      const trHtml = o.tracking_number ? `<div class="shipbox"><b>${esc(t("trShow"))}:</b> ${esc(o.carrier || "")} • <bdi>${esc(o.tracking_number)}</bdi></div>` : "";
       const left = o.status === "shipped" && o.shipped_at ? Math.max(0, Math.ceil(7 - (Date.now() - new Date(o.shipped_at)) / 864e5)) : null;
       const dueLeft = o.status === "paid" ? Math.max(0, Math.ceil(10 - (Date.now() - new Date(o.created_at)) / 864e5)) : null;
       const info = o.disputed ? "⚠️ " + t("disputed") : left !== null ? t(isBuyer ? "autoB" : "autoS").replace("{n}", left) : dueLeft !== null ? t(isBuyer ? "dueB" : "dueS").replace("{n}", dueLeft) : "";
@@ -499,6 +502,7 @@ async function openOrders() {
         <div class="own" style="margin:4px 0"><bdi>${esc(other)}</bdi> • <bdi>${Number(o.amount)} ${unit()}</bdi> • <bdi>${esc(new Date(o.created_at).toLocaleDateString(lang))}</bdi></div>
         <div style="font-weight:800;color:var(--p2)">${esc(statusLabel(o))}</div>
         ${shipHtml}
+        ${trHtml}
         ${payNote ? `<div class="own" style="margin-top:4px">${esc(payNote)}</div>` : ""}
         ${info ? `<div class="own" style="margin-top:4px">${esc(info)}</div>` : ""}
         ${act ? `<button class="gold s" style="margin-top:8px;width:100%" data-ost="${o.id}:${act[0]}">${esc(act[1])}</button>` : ""}
@@ -525,8 +529,22 @@ async function sendDispute() {
   } catch (e) { $("dErr").textContent = "Error: " + e.message; }
   disputing = false;
 }
-async function setOrder(id, status) {
-  try { await api("/api/orders/status", { id, status }, true); openOrders(); }
+let trackId = null;
+function openTrack(id) {
+  trackId = id;
+  modal(t("trT"), `<div class="fg"><label>${esc(t("trCarrier"))}</label><input id="tCar" maxlength="40"></div>
+    <div class="fg"><label>${esc(t("trNum"))}</label><input id="tNum" maxlength="40" dir="ltr"></div>
+    <div class="err" id="tErr"></div>
+    <button class="full" data-act="trackGo">${esc(t("trGo"))}</button>`);
+}
+function trackGo() {
+  const car = $("tCar").value.trim(), num = $("tNum").value.trim();
+  if (car.length < 2 || num.length < 4) { $("tErr").textContent = t("trNeed"); return; }
+  closeModal();
+  setOrder(trackId, "shipped", { carrier: car, tracking: num });
+}
+async function setOrder(id, status, extra) {
+  try { await api("/api/orders/status", Object.assign({ id, status }, extra || {}), true); openOrders(); }
   catch (e) { setStatus("Error: " + e.message); }
 }
 
@@ -558,7 +576,7 @@ const ACTS = {
   home: () => { closeDetail(); cat = "all"; setNav("nHome"); render(); },
   orders: () => { setNav("nOrd"); openOrders(); },
   cart: () => { setNav("nCart"); openCart(); }, account: () => { setNav("nAcc"); openAccount(); },
-  closeDetail, payCart, sendReport, shipGo, sendDispute
+  closeDetail, payCart, sendReport, shipGo, sendDispute, trackGo
 };
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act],[data-cat],[data-open],[data-cart],[data-pay],[data-del],[data-rm],[data-report],[data-ost],[data-dispute]");
@@ -573,7 +591,7 @@ document.addEventListener("click", e => {
   else if (d.del) delProduct(d.del);
   else if (d.report) openReport(d.report);
   else if (d.dispute) openDispute(d.dispute);
-  else if (d.ost) { const [oid, st] = d.ost.split(":"); setOrder(oid, st); }
+  else if (d.ost) { const [oid, st] = d.ost.split(":"); if (st === "shipped") openTrack(oid); else setOrder(oid, st); }
   else if (d.rm !== undefined) { cart.splice(Number(d.rm), 1); saveCart(); renderCartLabel(); openCart(); }
 });
 document.addEventListener("error", e => {
