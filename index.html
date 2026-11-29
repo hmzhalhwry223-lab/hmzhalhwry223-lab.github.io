@@ -191,8 +191,8 @@ en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or servic
 
 Object.assign(TX.ar, {dispute:"⚠️ في مشكلة بالطلب",disputed:"الطلب قيد المراجعة والمبلغ معلّق",autoB:"سيُحوَّل المبلغ للتاجر تلقائياً بعد {n} يوم إن لم تؤكد الاستلام",autoS:"سيُحوَّل لك المبلغ تلقائياً بعد {n} يوم إن لم يُفتح نزاع",d_not_received:"لم أستلم الطلب",d_not_as_described:"الطلب مختلف عن الوصف",d_other:"سبب آخر",dNotice:"سيتم تعليق تحويل المبلغ للتاجر لحين مراجعة المشكلة.",dSend:"إرسال",dDone:"✓ وصلنا بلاغك وعلّقنا تحويل المبلغ. سنتواصل معك."});
 Object.assign(TX.en, {dispute:"⚠️ Problem with this order",disputed:"Order under review, payment on hold",autoB:"Payment goes to the seller automatically in {n} day(s) unless you confirm receipt",autoS:"You will be paid automatically in {n} day(s) unless a dispute is opened",d_not_received:"I did not receive it",d_not_as_described:"Not as described",d_other:"Other",dNotice:"Payment to the seller will be held until we review the problem.",dSend:"Send",dDone:"✓ Report received and payment put on hold. We will contact you."});
-Object.assign(TX.ar, {st_cancelled:"ملغي (تم الاسترداد)",dueB:"إذا ما شحن التاجر خلال {n} يوم يُسترد لك المبلغ تلقائياً",dueS:"اشحن الطلب خلال {n} يوم وإلا يُسترد المبلغ للمشتري"});
-Object.assign(TX.en, {st_cancelled:"Cancelled (refunded)",dueB:"If the seller does not ship within {n} day(s), you are refunded automatically",dueS:"Ship within {n} day(s) or the buyer is refunded"});
+Object.assign(TX.ar, {st_cancelled:"ملغي (تم الاسترداد)",st_refunding:"ملغي (جارٍ الاسترداد)",st_refundWait:"ملغي (الاسترداد قيد المعالجة، سيُعاد تلقائياً)",dueB:"إذا ما شحن التاجر خلال {n} يوم يُسترد لك المبلغ تلقائياً",dueS:"اشحن الطلب خلال {n} يوم وإلا يُسترد المبلغ للمشتري"});
+Object.assign(TX.en, {st_cancelled:"Cancelled (refunded)",st_refunding:"Cancelled (refund in progress)",st_refundWait:"Cancelled (refund pending, will retry automatically)",dueB:"If the seller does not ship within {n} day(s), you are refunded automatically",dueS:"Ship within {n} day(s) or the buyer is refunded"});
 Object.assign(TX.ar, {stock:"متوفر",soldOut:"نفدت الكمية",qty:"الكمية المتوفرة *"});
 Object.assign(TX.en, {stock:"In stock",soldOut:"Sold out",qty:"Available quantity *"});
 
@@ -463,6 +463,15 @@ function parseShip(s) {
   if (typeof s === "string") { try { s = JSON.parse(s); } catch (e) { return null; } }
   return s && typeof s === "object" ? s : null;
 }
+// الحالة الحقيقية للطلب، وللملغي حسب حالة الاسترداد الفعلية
+function statusLabel(o) {
+  if (o.status === "cancelled") {
+    if (o.payout_status === "paid") return t("st_cancelled");
+    if (o.payout_status === "processing") return t("st_refunding");
+    return t("st_refundWait");
+  }
+  return t("st_" + o.status);
+}
 async function openOrders() {
   if (!(await connect())) return;
   modal(t("orders"), `<p>${esc(t("loading"))}</p>`);
@@ -488,7 +497,7 @@ async function openOrders() {
       return `<div class="ord">
         <div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(names)}</strong><span class="own">#${esc(o.id)} • ${esc(role)}</span></div>
         <div class="own" style="margin:4px 0"><bdi>${esc(other)}</bdi> • <bdi>${Number(o.amount)} ${unit()}</bdi> • <bdi>${esc(new Date(o.created_at).toLocaleDateString(lang))}</bdi></div>
-        <div style="font-weight:800;color:var(--p2)">${esc(t("st_" + o.status))}</div>
+        <div style="font-weight:800;color:var(--p2)">${esc(statusLabel(o))}</div>
         ${shipHtml}
         ${payNote ? `<div class="own" style="margin-top:4px">${esc(payNote)}</div>` : ""}
         ${info ? `<div class="own" style="margin-top:4px">${esc(info)}</div>` : ""}
