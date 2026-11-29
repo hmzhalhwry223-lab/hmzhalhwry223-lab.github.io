@@ -202,8 +202,8 @@ Object.assign(TX.ar, {stock:"متوفر",soldOut:"نفدت الكمية",qty:"ا
 Object.assign(TX.en, {stock:"In stock",soldOut:"Sold out",qty:"Available quantity *"});
 Object.assign(TX.ar, {trT:"بيانات الشحن",trCarrier:"شركة الشحن *",trNum:"رقم التتبع *",trGo:"تأكيد الشحن",trNeed:"اكتب شركة الشحن ورقم التتبع (4 خانات على الأقل).",trShow:"الشحن"});
 Object.assign(TX.en, {trT:"Shipping details",trCarrier:"Carrier *",trNum:"Tracking number *",trGo:"Confirm shipped",trNeed:"Enter the carrier and a tracking number (4+ characters).",trShow:"Shipping"});
-Object.assign(TX.ar, {comNote:"عمولة المنصة 3% (بحد أدنى 0.01) تُخصم من المبلغ عند تحويله لك. المشتري لا يدفع شيئاً زيادة.",comFee:"العمولة",comGet:"ستستلم"});
-Object.assign(TX.en, {comNote:"Platform commission is 3% (minimum 0.01), deducted from the amount paid to you. The buyer pays nothing extra.",comFee:"Commission",comGet:"You receive"});
+Object.assign(TX.ar, {comNote:"عمولة المنصة 3% (بحد أدنى 0.01، ولا تتجاوز نصف قيمة الطلب) تُخصم من المبلغ عند تحويله لك. المشتري لا يدفع شيئاً زيادة.",comFee:"العمولة",comGet:"ستستلم"});
+Object.assign(TX.en, {comNote:"Platform commission is 3% (minimum 0.01, never more than half the order), deducted from the amount paid to you. The buyer pays nothing extra.",comFee:"Commission",comGet:"You receive"});
 
 /* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
@@ -264,7 +264,7 @@ async function connect() {
   if (!hasPi()) { modal(t("connect"), `<p>${esc(t("needPi"))}</p>`); return false; }
   $("authBtn").textContent = "...";
   try {
-    const a = await Pi.authenticate(["username", "payments", "wallet_address"], onIncomplete);
+    const a = await Pi.authenticate(["username", "payments"], onIncomplete);
     user = a.user; token = a.accessToken;
     flushIncomplete();
     $("authBtn").classList.add("on");
