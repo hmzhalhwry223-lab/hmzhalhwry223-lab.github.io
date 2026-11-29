@@ -97,6 +97,8 @@ footer a{color:var(--p3);font-weight:700;text-decoration:none;margin:0 8px}
 .mc .own{display:block}
 .stk{font-size:11px;font-weight:700;color:#047857}
 .stk.out{color:#b91c1c}
+/* ملاحظة العمولة داخل نافذة إضافة منتج */
+.comnote{background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:8px 10px;margin:-4px 0 11px;font-size:12px;line-height:1.7;color:var(--p2)}
 </style>
 </head>
 <body>
@@ -140,6 +142,9 @@ const API = "https://piprime-api.alhwryh311.workers.dev";
 const SANDBOX = true;               // غيّرها إلى false عند الانتقال إلى Mainnet
 const CART_KEY = "piprime_cart_v2", LANG_KEY = "piprime_lang_v1", SHIP_KEY = "piprime_ship_v1";
 const CATS = ["fashion","sports","beauty","auto","gaming","electronics","home","stores","services"];
+/* عمولة المنصة: لازم تطابق worker.js (للعرض فقط، الخصم الفعلي يتم بالخادم) */
+const COMMISSION_RATE = 0.03, COMMISSION_MIN = 0.01;
+const commissionOf = a => Number(Math.min(Math.max(a * COMMISSION_RATE, COMMISSION_MIN), a * 0.5).toFixed(7));
 
 /* ============ Category art ============ */
 // لاستبدال الأيقونة بصورة حقيقية لقسم: ضع رابط https هنا، مثل: fashion: "https://.../fashion.jpg"
@@ -197,6 +202,8 @@ Object.assign(TX.ar, {stock:"متوفر",soldOut:"نفدت الكمية",qty:"ا
 Object.assign(TX.en, {stock:"In stock",soldOut:"Sold out",qty:"Available quantity *"});
 Object.assign(TX.ar, {trT:"بيانات الشحن",trCarrier:"شركة الشحن *",trNum:"رقم التتبع *",trGo:"تأكيد الشحن",trNeed:"اكتب شركة الشحن ورقم التتبع (4 خانات على الأقل).",trShow:"الشحن"});
 Object.assign(TX.en, {trT:"Shipping details",trCarrier:"Carrier *",trNum:"Tracking number *",trGo:"Confirm shipped",trNeed:"Enter the carrier and a tracking number (4+ characters).",trShow:"Shipping"});
+Object.assign(TX.ar, {comNote:"عمولة المنصة 3% (بحد أدنى 0.01) تُخصم من المبلغ عند تحويله لك. المشتري لا يدفع شيئاً زيادة.",comFee:"العمولة",comGet:"ستستلم"});
+Object.assign(TX.en, {comNote:"Platform commission is 3% (minimum 0.01), deducted from the amount paid to you. The buyer pays nothing extra.",comFee:"Commission",comGet:"You receive"});
 
 /* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
@@ -399,6 +406,14 @@ function payOne(id) {
 }
 
 /* ============ Products ============ */
+function updateCom() {
+  const el = $("pCom"), inp = $("pAmount");
+  if (!el || !inp) return;
+  const a = Number(inp.value);
+  if (!(a > 0)) { el.textContent = t("comNote"); return; }
+  const c = commissionOf(a), get = Number((a - c).toFixed(4));
+  el.textContent = t("comNote") + " • " + t("comFee") + ": " + c + " " + unit() + " • " + t("comGet") + ": " + get + " " + unit();
+}
 function openAdd() {
   if (!user) { connect().then(ok => ok && openAdd()); return; }
   const opts = CATS.map(c => `<option value="${c}">${esc(catLabel(c))}</option>`).join("");
@@ -406,11 +421,13 @@ function openAdd() {
     <div class="fg"><label>${esc(t("name"))}</label><input id="pTitle" maxlength="80"></div>
     <div class="fg"><label>${esc(t("cat"))}</label><select id="pCat">${opts}</select></div>
     <div class="fg"><label>${esc(t("price"))} (${unit()})</label><input id="pAmount" type="number" step="0.005" min="0.005" value="0.02"></div>
+    <div class="comnote" id="pCom"></div>
     <div class="fg"><label>${esc(t("qty"))}</label><input id="pStock" type="number" step="1" min="1" max="9999" value="1"></div>
     <div class="fg"><label>${esc(t("img"))}</label><input id="pImg" type="url" placeholder="https://..."></div>
     <div class="fg"><label>${esc(t("desc"))}</label><textarea id="pDesc" rows="3" maxlength="500"></textarea></div>
     <div class="err" id="pErr"></div>
     <button class="full" id="pSave" data-act="save">${esc(t("publish"))}</button>`);
+  updateCom();
 }
 let saving = false;
 async function saveProduct() {
@@ -594,6 +611,7 @@ document.addEventListener("click", e => {
   else if (d.ost) { const [oid, st] = d.ost.split(":"); if (st === "shipped") openTrack(oid); else setOrder(oid, st); }
   else if (d.rm !== undefined) { cart.splice(Number(d.rm), 1); saveCart(); renderCartLabel(); openCart(); }
 });
+document.addEventListener("input", e => { if (e.target && e.target.id === "pAmount") updateCom(); });
 document.addEventListener("error", e => {
   const img = e.target;
   if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) { const c = img.dataset.c; img.insertAdjacentHTML("afterend", icon(c)); img.remove(); }
