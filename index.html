@@ -106,6 +106,8 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 .cats button{color:var(--mut)}
 .cats button.on{color:#fff}
 .logo svg{width:24px;height:24px}
+.prev{display:block;max-width:100%;max-height:180px;border-radius:12px;margin-top:8px}
+.prev[hidden]{display:none}
 .bar{flex-wrap:wrap}
 </style>
 </head>
@@ -180,7 +182,7 @@ ar:{dir:"rtl",connect:"ربط حساب Pi",search:"بحث",ph:"ابحث عن م�
  add:"+ أضف منتجك",home_:"الرئيسية",cart:"السلة",acc:"حسابي",open:"فتح",addCart:"+ السلة",addCartFull:"إضافة للسلة",payPi:"دفع بـ Pi",
  back:"← رجوع",seller:"التاجر",cat:"القسم",price:"السعر",count:"عنصر",
  emptyT:"لا توجد منتجات بعد",emptyD:"كن أول تاجر ينشر منتجه هنا.",loading:"جارٍ التحميل...",
- newT:"إضافة منتج",name:"اسم المنتج *",desc:"الوصف *",img:"رابط صورة https (اختياري)",publish:"نشر المنتج",
+ newT:"إضافة منتج",name:"اسم المنتج *",desc:"الوصف *",img:"صورة المنتج (اختياري)",publish:"نشر المنتج",
  del:"🗑️ حذف هذا المنتج",delQ:"حذف هذا المنتج نهائياً؟",deleted:"✓ تم حذف المنتج",
  needPi:"افتح التطبيق داخل Pi Browser لتسجيل الدخول.",needLogin:"سجّل الدخول بحساب Pi أولاً.",
  cartEmpty:"السلة فارغة.",oneSeller:"السلة تقبل منتجات من تاجر واحد فقط. أتمم الدفع أو أفرغ السلة أولاً.",
@@ -193,7 +195,7 @@ en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or servic
  add:"+ Add product",home_:"Home",cart:"Cart",acc:"Account",open:"Open",addCart:"+ Cart",addCartFull:"Add to cart",payPi:"Pay with Pi",
  back:"← Back",seller:"Seller",cat:"Category",price:"Price",count:"items",
  emptyT:"No products yet",emptyD:"Be the first merchant to list a product here.",loading:"Loading...",
- newT:"Add product",name:"Product name *",desc:"Description *",img:"https image URL (optional)",publish:"Publish product",
+ newT:"Add product",name:"Product name *",desc:"Description *",img:"Product photo (optional)",publish:"Publish product",
  del:"🗑️ Delete this product",delQ:"Delete this product permanently?",deleted:"✓ Product deleted",
  needPi:"Open the app inside Pi Browser to sign in.",needLogin:"Sign in with Pi first.",
  cartEmpty:"Your cart is empty.",oneSeller:"A cart can hold items from one seller only. Pay or empty the cart first.",
@@ -213,6 +215,9 @@ Object.assign(TX.ar, {trT:"بيانات الشحن",trCarrier:"شركة الشح
 Object.assign(TX.en, {trT:"Shipping details",trCarrier:"Carrier *",trNum:"Tracking number *",trGo:"Confirm shipped",trNeed:"Enter the carrier and a tracking number (4+ characters).",trShow:"Shipping"});
 Object.assign(TX.ar, {comNote:"عمولة المنصة 3% (بحد أدنى 0.01، ولا تتجاوز نصف قيمة الطلب) تُخصم من المبلغ عند تحويله لك. المشتري لا يدفع شيئاً زيادة.",comFee:"العمولة",comGet:"ستستلم"});
 Object.assign(TX.en, {comNote:"Platform commission is 3% (minimum 0.01, never more than half the order), deducted from the amount paid to you. The buyer pays nothing extra.",comFee:"Commission",comGet:"You receive"});
+
+Object.assign(TX.ar, {imgBad:"تعذّرت قراءة الصورة، اختر صورة أخرى."});
+Object.assign(TX.en, {imgBad:"Could not read this image, choose another one."});
 
 /* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
@@ -432,12 +437,51 @@ function openAdd() {
     <div class="fg"><label>${esc(t("price"))} (${unit()})</label><input id="pAmount" type="number" step="0.005" min="0.005" value="0.02"></div>
     <div class="comnote" id="pCom"></div>
     <div class="fg"><label>${esc(t("qty"))}</label><input id="pStock" type="number" step="1" min="1" max="9999" value="1"></div>
-    <div class="fg"><label>${esc(t("img"))}</label><input id="pImg" type="url" placeholder="https://..."></div>
+    <div class="fg"><label>${esc(t("img"))}</label><input id="pImg" type="file" accept="image/*"><img id="pPrev" class="prev" alt="" hidden></div>
     <div class="fg"><label>${esc(t("desc"))}</label><textarea id="pDesc" rows="3" maxlength="500"></textarea></div>
     <div class="err" id="pErr"></div>
     <button class="full" id="pSave" data-act="save">${esc(t("publish"))}</button>`);
+  imgBlob = null; imgUrl = ""; imgJob = Promise.resolve();
   updateCom();
 }
+/* ---------- صورة المنتج من المعرض ---------- */
+let imgBlob = null, imgUrl = "", imgJob = Promise.resolve();
+// نصغّر الصورة ونحوّلها JPEG (إعادة الرسم تحذف بيانات الموقع المخزّنة داخل الصورة)
+async function shrinkImage(file) {
+  const src = URL.createObjectURL(file);
+  try {
+    const im = new Image();
+    await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error(t("imgBad"))); im.src = src; });
+    for (const [side, q] of [[1000, 0.82], [900, 0.7], [700, 0.6]]) {
+      const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", q));
+      if (blob && blob.size <= 480 * 1024) return blob;
+    }
+    throw new Error(t("imgBad"));
+  } finally { URL.revokeObjectURL(src); }
+}
+function pickImage(input) {
+  const file = input.files && input.files[0], prev = $("pPrev");
+  imgBlob = null; imgUrl = ""; prev.hidden = true; $("pErr").textContent = "";
+  if (!file) { imgJob = Promise.resolve(); return; }
+  imgJob = shrinkImage(file).then(b => {
+    if (input.files[0] !== file) return;
+    imgBlob = b; prev.src = URL.createObjectURL(b); prev.hidden = false;
+  }).catch(e => { input.value = ""; $("pErr").textContent = e.message; });
+}
+async function uploadImage() {
+  if (!imgBlob) return "";
+  if (imgUrl) return imgUrl;
+  const r = await fetch(API + "/api/upload", { method: "POST", headers: { "Content-Type": "image/jpeg", Authorization: "Bearer " + token }, body: imgBlob });
+  const d = await r.json().catch(() => null);
+  if (!r.ok || !d || !d.url) throw new Error((d && d.error) || "HTTP " + r.status);
+  return (imgUrl = d.url);
+}
+
 let saving = false;
 async function saveProduct() {
   if (saving) return;
@@ -447,7 +491,10 @@ async function saveProduct() {
   if (!v("pTitle") || !v("pDesc") || !(amount > 0) || !(stock >= 1)) { $("pErr").textContent = t("fill"); return; }
   saving = true; $("pErr").textContent = t("saving");
   try {
-    const d = await api("/api/products", { title: v("pTitle"), cat: v("pCat"), amount, stock, description: v("pDesc"), img: httpsUrl(v("pImg")) }, true);
+    const data = { title: v("pTitle"), cat: v("pCat"), amount, stock, description: v("pDesc") };
+    await imgJob;
+    data.img = await uploadImage();
+    const d = await api("/api/products", data, true);
     await loadProducts(); closeModal(); cat = "all"; showDetail(String(d.product.id));
   } catch (e) { $("pErr").textContent = "Error: " + e.message; }
   saving = false;
@@ -629,6 +676,7 @@ document.addEventListener("click", e => {
   else if (d.ost) { const [oid, st] = d.ost.split(":"); if (st === "shipped") openTrack(oid); else setOrder(oid, st); }
   else if (d.rm !== undefined) { cart.splice(Number(d.rm), 1); saveCart(); renderCartLabel(); openCart(); }
 });
+document.addEventListener("change", e => { if (e.target && e.target.id === "pImg") pickImage(e.target); });
 document.addEventListener("input", e => { if (e.target && e.target.id === "pAmount") updateCom(); });
 document.addEventListener("error", e => {
   const img = e.target;
@@ -689,4 +737,4 @@ themeIcon(); applyLang(); render(); loadProducts();
 setTimeout(function () { if (!user && hasPi()) connect(); }, 800);
   </script>
 </body>
-  </html>
+</html>
