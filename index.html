@@ -95,6 +95,8 @@ footer a{color:var(--p3);font-weight:700;text-decoration:none;margin:0 8px}
 @media(min-width:700px){.cats{grid-template-columns:repeat(6,1fr)}}
 /* إظهار الملاحظات الصغيرة داخل النوافذ (الطلبات والسلة) */
 .mc .own{display:block}
+.stk{font-size:11px;font-weight:700;color:#047857}
+.stk.out{color:#b91c1c}
 </style>
 </head>
 <body>
@@ -191,6 +193,8 @@ Object.assign(TX.ar, {dispute:"⚠️ في مشكلة بالطلب",disputed:"ا
 Object.assign(TX.en, {dispute:"⚠️ Problem with this order",disputed:"Order under review, payment on hold",autoB:"Payment goes to the seller automatically in {n} day(s) unless you confirm receipt",autoS:"You will be paid automatically in {n} day(s) unless a dispute is opened",d_not_received:"I did not receive it",d_not_as_described:"Not as described",d_other:"Other",dNotice:"Payment to the seller will be held until we review the problem.",dSend:"Send",dDone:"✓ Report received and payment put on hold. We will contact you."});
 Object.assign(TX.ar, {st_cancelled:"ملغي (تم الاسترداد)",dueB:"إذا ما شحن التاجر خلال {n} يوم يُسترد لك المبلغ تلقائياً",dueS:"اشحن الطلب خلال {n} يوم وإلا يُسترد المبلغ للمشتري"});
 Object.assign(TX.en, {st_cancelled:"Cancelled (refunded)",dueB:"If the seller does not ship within {n} day(s), you are refunded automatically",dueS:"Ship within {n} day(s) or the buyer is refunded"});
+Object.assign(TX.ar, {stock:"متوفر",soldOut:"نفدت الكمية",qty:"الكمية المتوفرة *"});
+Object.assign(TX.en, {stock:"In stock",soldOut:"Sold out",qty:"Available quantity *"});
 
 /* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
@@ -224,7 +228,7 @@ async function loadProducts() {
     const d = await api("/api/products");
     products = (d.products || []).slice().reverse().map(p => ({
       id: String(p.id), title: p.title, desc: p.description || "", cat: p.cat,
-      amount: Number(p.amount) || 0, owner: p.owner || "", img: httpsUrl(p.img)
+      amount: Number(p.amount) || 0, stock: Number(p.stock ?? 0) || 0, owner: p.owner || "", img: httpsUrl(p.img)
     }));
   } catch (e) { setStatus("Error: " + e.message); }
   loaded = true; render();
@@ -336,7 +340,8 @@ function render() {
           <div class="ds">${esc(p.desc)}</div>
           <div class="own">${esc(p.owner)} • ${esc(catLabel(p.cat))}</div>
           <div class="pr">${p.amount} ${unit()}</div>
-          ${isMine(p) ? "" : `<div class="row"><button class="soft" data-open="${esc(p.id)}">${esc(t("open"))}</button><button class="gold s" data-cart="${esc(p.id)}">${esc(t("addCart"))}</button></div>`}
+          <div class="stk${p.stock > 0 ? "" : " out"}">${esc(p.stock > 0 ? t("stock") + ": " + p.stock : t("soldOut"))}</div>
+          ${isMine(p) || p.stock <= 0 ? "" : `<div class="row"><button class="soft" data-open="${esc(p.id)}">${esc(t("open"))}</button><button class="gold s" data-cart="${esc(p.id)}">${esc(t("addCart"))}</button></div>`}
         </div></article>`).join("");
   if (openId) showDetail(openId, true);
 }
@@ -351,9 +356,10 @@ function showDetail(id, keepScroll) {
     <h2>${esc(p.title)}</h2>
     <p style="font-size:14px;color:#475569;margin-top:6px">${esc(p.desc)}</p>
     <div class="spec"><span>${esc(t("price"))}</span><strong>${p.amount} ${unit()}</strong></div>
+    <div class="spec"><span>${esc(t("stock"))}</span><strong>${p.stock > 0 ? p.stock : esc(t("soldOut"))}</strong></div>
     <div class="spec"><span>${esc(t("cat"))}</span><strong>${esc(catLabel(p.cat))}</strong></div>
     <div class="spec"><span>${esc(t("seller"))}</span><strong>${esc(p.owner)}</strong></div>
-    ${isMine(p) ? "" : `<div class="row" style="margin-top:14px"><button class="pay" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
+    ${isMine(p) || p.stock <= 0 ? "" : `<div class="row" style="margin-top:14px"><button class="pay" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
     ${isMine(p) ? `<button class="del" data-del="${esc(p.id)}">${esc(t("del"))}</button>` : `<button class="rep" data-report="${esc(p.id)}">${esc(t("report"))}</button>`}
   </div>`;
   if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -365,6 +371,7 @@ function renderCartLabel() { $("tCart").textContent = `${t("cart")} (${cart.leng
 function addToCart(id) {
   const p = products.find(x => x.id === id); if (!p) return;
   if (isMine(p)) return;
+  if (p.stock <= 0) { setStatus(t("soldOut")); return; }
   if (cart.some(i => i.id === id)) return;
   if (cart.length && cart[0].owner.toLowerCase() !== p.owner.toLowerCase()) { modal(t("cart"), `<p>${esc(t("oneSeller"))}</p>`); return; }
   cart.push({ id: p.id, title: p.title, amount: p.amount, owner: p.owner });
@@ -385,6 +392,7 @@ function payCart() {
 function payOne(id) {
   const p = products.find(x => x.id === id); if (!p) return;
   if (isMine(p)) return;
+  if (p.stock <= 0) { setStatus(t("soldOut")); return; }
   askShip(ship => pay(p.amount, "PiPrime: " + p.title, { itemIds: [p.id], seller: p.owner, ship }));
 }
 
@@ -396,6 +404,7 @@ function openAdd() {
     <div class="fg"><label>${esc(t("name"))}</label><input id="pTitle" maxlength="80"></div>
     <div class="fg"><label>${esc(t("cat"))}</label><select id="pCat">${opts}</select></div>
     <div class="fg"><label>${esc(t("price"))} (${unit()})</label><input id="pAmount" type="number" step="0.005" min="0.005" value="0.02"></div>
+    <div class="fg"><label>${esc(t("qty"))}</label><input id="pStock" type="number" step="1" min="1" max="9999" value="1"></div>
     <div class="fg"><label>${esc(t("img"))}</label><input id="pImg" type="url" placeholder="https://..."></div>
     <div class="fg"><label>${esc(t("desc"))}</label><textarea id="pDesc" rows="3" maxlength="500"></textarea></div>
     <div class="err" id="pErr"></div>
@@ -406,10 +415,11 @@ async function saveProduct() {
   if (saving) return;
   const v = id => $(id).value.trim();
   const amount = Number(v("pAmount"));
-  if (!v("pTitle") || !v("pDesc") || !(amount > 0)) { $("pErr").textContent = t("fill"); return; }
+  const stock = Math.floor(Number(v("pStock")));
+  if (!v("pTitle") || !v("pDesc") || !(amount > 0) || !(stock >= 1)) { $("pErr").textContent = t("fill"); return; }
   saving = true; $("pErr").textContent = t("saving");
   try {
-    const d = await api("/api/products", { title: v("pTitle"), cat: v("pCat"), amount, description: v("pDesc"), img: httpsUrl(v("pImg")) }, true);
+    const d = await api("/api/products", { title: v("pTitle"), cat: v("pCat"), amount, stock, description: v("pDesc"), img: httpsUrl(v("pImg")) }, true);
     await loadProducts(); closeModal(); cat = "all"; showDetail(String(d.product.id));
   } catch (e) { $("pErr").textContent = "Error: " + e.message; }
   saving = false;
