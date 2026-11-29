@@ -476,7 +476,7 @@ async function openOrders() {
       const payNote = isSeller && o.status === "received"
         ? (o.payout_status === "paid" ? t("payOk") : o.payout_status === "failed" ? t("payFail") : t("payWait")) : "";
       return `<div class="ord">
-        <div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(names)}</strong><span class="own">${esc(role)}</span></div>
+        <div style="display:flex;justify-content:space-between;gap:8px"><strong>${esc(names)}</strong><span class="own">#${esc(o.id)} • ${esc(role)}</span></div>
         <div class="own" style="margin:4px 0"><bdi>${esc(other)}</bdi> • <bdi>${Number(o.amount)} ${unit()}</bdi> • <bdi>${esc(new Date(o.created_at).toLocaleDateString(lang))}</bdi></div>
         <div style="font-weight:800;color:var(--p2)">${esc(t("st_" + o.status))}</div>
         ${shipHtml}
