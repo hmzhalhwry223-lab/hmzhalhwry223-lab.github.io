@@ -18,7 +18,7 @@
 <li><strong>بيانات الشحن:</strong> شركة الشحن ورقم التتبع، يُدخلهما التاجر عند تأكيد شحن الطلب.</li>
 <li><strong>بيانات الطلبات:</strong> المنتجات والمبلغ وحالة الطلب (مدفوع، تم الشحن، تم الاستلام، ملغي) وتواريخها ورقم الطلب ومعرّفات الدفع والتحويل.</li>
 <li><strong>بيانات النزاعات:</strong> عند فتح مشكلة في طلب نحفظ سببها وملاحظتك ووقت فتحها، وتكون مرتبطة بالطلب والطرفين.</li>
-<li><strong>بيانات المنتجات:</strong> الاسم والوصف والسعر والقسم ورابط الصورة التي ينشرها التاجر.</li>
+<li><strong>بيانات المنتجات:</strong> الاسم والوصف والسعر والقسم والصورة التي ينشرها التاجر. الصور المنشورة عامة ويمكن لأي شخص رؤيتها.</li>
 <li><strong>البلاغات:</strong> سبب البلاغ وملاحظتك واسم المستخدم المُبلِّغ.</li>
 <li><strong>عنوان المحفظة العام:</strong> لا نطلب صلاحية الاطلاع على محفظتك. عند تحويل ثمن الطلب إلى التاجر أو استرداده إلى المشتري، تزوّد Pi خادمنا بالعنوان العام للمستلم، ونستخدمه لتنفيذ التحويل.</li>
 </ul>
@@ -35,8 +35,8 @@
 <h2>أين تُخزَّن البيانات</h2>
 <ul>
 <li><strong>على جهازك:</strong> اللغة، والمظهر (فاتح أو داكن)، والسلة، وآخر عنوان توصيل أدخلته (ليتم تعبئته تلقائياً في المرة القادمة).</li>
-<li><strong>على خوادمنا:</strong> المنتجات والطلبات وبيانات التوصيل وبيانات الشحن (شركة الشحن ورقم التتبع) والنزاعات والبلاغات. نستخدم مزوّدي بنية تحتية موثوقين هما Cloudflare لتشغيل الخادم وSupabase لقاعدة البيانات.</li>
-<li><strong>خدمات خارجية:</strong> الصفحات مستضافة على GitHub Pages، والخطوط تُحمَّل من Google Fonts، وصور المنتجات تُحمَّل من الروابط التي يضعها التجار. قد تستقبل هذه الجهات معلومات تقنية مثل عنوان IP.</li>
+<li><strong>على خوادمنا:</strong> المنتجات والطلبات وبيانات التوصيل وبيانات الشحن (شركة الشحن ورقم التتبع) وصور المنتجات والنزاعات والبلاغات. نستخدم مزوّدي بنية تحتية موثوقين هما Cloudflare لتشغيل الخادم وSupabase لقاعدة البيانات.</li>
+<li><strong>خدمات خارجية:</strong> الصفحات مستضافة على GitHub Pages، والخطوط تُحمَّل من Google Fonts، وبعض صور المنتجات القديمة تُحمَّل من روابط وضعها التجار. قد تستقبل هذه الجهات معلومات تقنية مثل عنوان IP.</li>
 <li><strong>على شبكة Pi:</strong> تُعالَج المدفوعات عبر شبكة Pi وتبقى سجلاتها هناك وفق قواعد الشبكة، بما فيها تفاصيل الدفعة التي أرسلتها (ومنها بيانات التوصيل).</li>
 </ul>
 
@@ -67,7 +67,7 @@
 <li><strong>Shipping data:</strong> the shipping company and tracking number, entered by the seller when marking an order as shipped.</li>
 <li><strong>Order data:</strong> items, amount, order status (paid, shipped, received, cancelled), dates, order number, and payment and payout identifiers.</li>
 <li><strong>Dispute data:</strong> when you open a problem on an order we store its reason, your note and the time it was opened, linked to the order and both parties.</li>
-<li><strong>Listing data:</strong> name, description, price, category and image link published by the seller.</li>
+<li><strong>Listing data:</strong> name, description, price, category and photo published by the seller. Published photos are public and anyone can see them.</li>
 <li><strong>Reports:</strong> the reason, your note and the reporting username.</li>
 <li><strong>Public wallet address:</strong> we do not request permission to access your wallet. When paying the seller or refunding the buyer, Pi gives our server the recipient's public address, and we use it to carry out the transfer.</li>
 </ul>
@@ -84,8 +84,8 @@
 <h2>Where data is stored</h2>
 <ul>
 <li><strong>On your device:</strong> language, light or dark theme, cart, and your last delivery address (to pre-fill the form next time).</li>
-<li><strong>On our servers:</strong> listings, orders, delivery details, shipping data (shipping company and tracking number), disputes and reports. We use trusted infrastructure providers: Cloudflare to run the server and Supabase for the database.</li>
-<li><strong>External services:</strong> the pages are hosted on GitHub Pages, fonts load from Google Fonts, and product images load from links provided by sellers. These parties may receive technical information such as your IP address.</li>
+<li><strong>On our servers:</strong> listings, orders, delivery details, shipping data (shipping company and tracking number), product photos, disputes and reports. We use trusted infrastructure providers: Cloudflare to run the server and Supabase for the database.</li>
+<li><strong>External services:</strong> the pages are hosted on GitHub Pages, fonts load from Google Fonts, and some older product images load from links provided by sellers. These parties may receive technical information such as your IP address.</li>
 <li><strong>On the Pi network:</strong> payments are processed by Pi and their records stay there under the network's rules, including the payment details you submitted (such as delivery details).</li>
 </ul>
 
