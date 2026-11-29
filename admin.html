@@ -24,6 +24,7 @@
   .row b { color:var(--muted); font-weight:600; white-space:nowrap; }
   .row span { text-align:left; overflow-wrap:anywhere; }
   .note { background:var(--bg); border-radius:10px; padding:10px; font-size:14px; margin:8px 0; overflow-wrap:anywhere; }
+  .note.warn { border:1px solid var(--warn); color:var(--warn); font-weight:700; }
   .msg { text-align:center; color:var(--muted); padding:18px 0; }
   .err { color:var(--warn); }
   .small { font-size:12px; color:var(--muted); margin-top:6px; }
@@ -79,6 +80,7 @@ async function loadDisputes() {
   try {
     const { res, data } = await call("/api/admin/disputes");
     if (res.status === 403) return say("المفتاح غير صحيح", true);
+    if (res.status === 429) return say("طلبات كثيرة، جرّب بعد دقيقة", true);
     if (!res.ok || !data.ok) return say("صار خطأ: " + (data.error || res.status), true);
     render(data.orders);
   } catch (e) {
@@ -102,6 +104,10 @@ function render(orders) {
       row("سبب النزاع", REASONS[o.dispute_reason] || o.dispute_reason || "-"),
       row("تاريخ النزاع", o.disputed_at ? new Date(o.disputed_at).toLocaleString("ar") : "-")
     );
+    if (o.status === "shipped") {
+      c.append(row("شركة الشحن", o.carrier || "-"), row("رقم التتبع", o.tracking_number || "-"));
+      if (!o.tracking_number) c.append(el("div", "note warn", "ما في رقم تتبع لهالطلب. حسب القاعدة: المبلغ للمشتري."));
+    }
     if (o.dispute_note) c.append(el("div", "note", "ملاحظة المشتري: " + o.dispute_note));
     if (o.ship) c.append(el("div", "note", "التوصيل: " + [o.ship.name, o.ship.phone, o.ship.city, o.ship.addr].filter(Boolean).join(" · ")));
 
