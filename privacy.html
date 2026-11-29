@@ -8,21 +8,25 @@
 </head>
 <body>
 <h1>سياسة الخصوصية</h1>
-<p>آخر تحديث: 28 نوفمبر 2026</p>
+<p>آخر تحديث: 29 نوفمبر 2026</p>
 
 <h2>البيانات التي نجمعها</h2>
 <p>نجمع فقط ما يلزم لتشغيل السوق:</p>
 <ul>
 <li><strong>اسم المستخدم في Pi Network:</strong> لعرض هويتك داخل التطبيق ولإتمام المدفوعات وربطك بمنتجاتك وطلباتك.</li>
-<li><strong>بيانات التوصيل:</strong> الاسم ورقم الهاتف والمدينة والعنوان وملاحظة اختيارية، تُدخلها بنفسك عند الشراء.</li>
-<li><strong>بيانات الطلبات:</strong> المنتجات والمبلغ وحالة الطلب (مدفوع، تم الشحن، تم الاستلام) ومعرّفات الدفع.</li>
+<li><strong>بيانات التوصيل:</strong> الاسم ورقم الهاتف والمدينة والعنوان وملاحظة اختيارية، تُدخلها بنفسك عند الشراء. تُرسَل هذه البيانات ضمن تفاصيل الدفعة (metadata) عبر شبكة Pi إلى خادمنا، وقد تحتفظ بها Pi وفق سياساتها.</li>
+<li><strong>بيانات الطلبات:</strong> المنتجات والمبلغ وحالة الطلب (مدفوع، تم الشحن، تم الاستلام، ملغي) وتواريخها ورقم الطلب ومعرّفات الدفع والتحويل.</li>
+<li><strong>بيانات النزاعات:</strong> عند فتح مشكلة في طلب نحفظ سببها وملاحظتك ووقت فتحها، وتكون مرتبطة بالطلب والطرفين.</li>
 <li><strong>بيانات المنتجات:</strong> الاسم والوصف والسعر والقسم ورابط الصورة التي ينشرها التاجر.</li>
 <li><strong>البلاغات:</strong> سبب البلاغ وملاحظتك واسم المستخدم المُبلِّغ.</li>
-<li><strong>عنوان المحفظة العام:</strong> قد نطلب صلاحية الاطلاع عليه لتحويل ثمن الطلب إلى التاجر.</li>
+<li><strong>عنوان المحفظة العام:</strong> قد نطلب صلاحية الاطلاع عليه لتحويل ثمن الطلب إلى التاجر أو لاسترداد المبلغ إلى المشتري.</li>
 </ul>
 
 <h2>لماذا نجمعها ومن يراها</h2>
-<p>تُستخدم بيانات التوصيل لغرض واحد فقط هو إيصال طلبك، وتظهر للتاجر الذي اشتريت منه ولك أنت، ولا تظهر لبقية المستخدمين. اسم المستخدم واسم المنتج والسعر معلومات عامة داخل السوق.</p>
+<p>تُستخدم بيانات التوصيل لغرض واحد فقط هو إيصال طلبك، وتظهر للتاجر الذي اشتريت منه ولك أنت، ولا تظهر لبقية المستخدمين. اسم المستخدم واسم المنتج والسعر معلومات عامة داخل السوق. بيانات النزاع يطّلع عليها طرفا الطلب ونحن لغرض مراجعة المشكلة.</p>
+
+<h2>كيف نستخدم بيانات الطلب</h2>
+<p>نستخدم حالة الطلب وتواريخه لتنفيذ ما يلي تلقائياً: تحويل المبلغ للتاجر بعد تأكيد الاستلام، أو بعد 7 أيام من الشحن إن لم يؤكد المشتري ولم يفتح نزاعاً؛ واسترداد المبلغ للمشتري إذا لم يشحن التاجر خلال 10 أيام من الدفع؛ وتعليق التحويل أثناء مراجعة أي نزاع.</p>
 
 <h2>ما لا نفعله</h2>
 <p>لا نطلب عبارة الاسترداد (passphrase) ولا مفاتيح محفظتك الخاصة. لا نبيع بياناتك ولا نستخدمها للإعلانات، ولا نشاركها مع أي جهة سوى ما ذُكر في هذه الصفحة.</p>
@@ -30,12 +34,12 @@
 <h2>أين تُخزَّن البيانات</h2>
 <ul>
 <li><strong>على جهازك:</strong> اللغة، والسلة، وآخر عنوان توصيل أدخلته (ليتم تعبئته تلقائياً في المرة القادمة).</li>
-<li><strong>على خوادمنا:</strong> المنتجات والطلبات وبيانات التوصيل والبلاغات. نستخدم مزوّدي بنية تحتية موثوقين هما Cloudflare لتشغيل الخادم وSupabase لقاعدة البيانات.</li>
-<li><strong>على شبكة Pi:</strong> تُعالَج المدفوعات عبر شبكة Pi وتبقى سجلاتها هناك وفق قواعد الشبكة.</li>
+<li><strong>على خوادمنا:</strong> المنتجات والطلبات وبيانات التوصيل والنزاعات والبلاغات. نستخدم مزوّدي بنية تحتية موثوقين هما Cloudflare لتشغيل الخادم وSupabase لقاعدة البيانات.</li>
+<li><strong>على شبكة Pi:</strong> تُعالَج المدفوعات عبر شبكة Pi وتبقى سجلاتها هناك وفق قواعد الشبكة، بما فيها تفاصيل الدفعة التي أرسلتها (ومنها بيانات التوصيل).</li>
 </ul>
 
 <h2>مدة الاحتفاظ وحذف بياناتك</h2>
-<p>نحتفظ بالطلبات وبيانات التوصيل للمدة اللازمة لإتمام الطلب ومعالجة أي نزاع. يمكنك في أي وقت طلب حذف بيانات التوصيل أو حذف حسابك وبياناتك المرتبطة به بمراسلتنا على البريد أدناه مع ذكر اسم المستخدم، وسننفّذ الطلب خلال مدة معقولة. قد نحتفظ بالحد الأدنى من سجل الدفع غير الشخصي حيث يلزم لحفظ الحقوق.</p>
+<p>نحتفظ بالطلبات وبيانات التوصيل والنزاعات للمدة اللازمة لإتمام الطلب ومعالجة أي نزاع. يمكنك في أي وقت طلب حذف بيانات التوصيل أو حذف حسابك وبياناتك المرتبطة به بمراسلتنا على البريد أدناه مع ذكر اسم المستخدم، وسننفّذ الطلب خلال مدة معقولة. لا نستطيع حذف ما سُجّل على شبكة Pi نفسها. قد نحتفظ بالحد الأدنى من سجل الدفع غير الشخصي حيث يلزم لحفظ الحقوق.</p>
 
 <h2>الأطفال</h2>
 <p>التطبيق غير موجّه لمن هم دون 18 عاماً.</p>
@@ -51,21 +55,25 @@
 
 <div class="en" lang="en" dir="ltr">
 <h1>Privacy Policy</h1>
-<p>Last updated: November 28, 2026</p>
+<p>Last updated: November 29, 2026</p>
 
 <h2>Data we collect</h2>
 <p>We collect only what is needed to run the marketplace:</p>
 <ul>
 <li><strong>Pi Network username:</strong> to show your identity in the app, complete payments, and link you to your listings and orders.</li>
-<li><strong>Delivery details:</strong> name, phone number, city, address and an optional note, which you enter at checkout.</li>
-<li><strong>Order data:</strong> items, amount, order status (paid, shipped, received) and payment identifiers.</li>
+<li><strong>Delivery details:</strong> name, phone number, city, address and an optional note, which you enter at checkout. These details are sent as part of the payment metadata through the Pi network to our server, and Pi may retain them under its own policies.</li>
+<li><strong>Order data:</strong> items, amount, order status (paid, shipped, received, cancelled), dates, order number, and payment and payout identifiers.</li>
+<li><strong>Dispute data:</strong> when you open a problem on an order we store its reason, your note and the time it was opened, linked to the order and both parties.</li>
 <li><strong>Listing data:</strong> name, description, price, category and image link published by the seller.</li>
 <li><strong>Reports:</strong> the reason, your note and the reporting username.</li>
-<li><strong>Public wallet address:</strong> we may request permission to see it in order to pay the seller for an order.</li>
+<li><strong>Public wallet address:</strong> we may request permission to see it in order to pay the seller for an order or to refund the buyer.</li>
 </ul>
 
 <h2>Why we collect it and who sees it</h2>
-<p>Delivery details are used only to deliver your order. They are visible to you and to the seller you bought from, and not to other users. Your username, product names and prices are public inside the marketplace.</p>
+<p>Delivery details are used only to deliver your order. They are visible to you and to the seller you bought from, and not to other users. Your username, product names and prices are public inside the marketplace. Dispute data is visible to the two parties of the order and to us, for the purpose of reviewing the problem.</p>
+
+<h2>How we use order data</h2>
+<p>We use order status and dates to automatically: pay the seller after the buyer confirms receipt, or 7 days after shipping if the buyer has not confirmed and has not opened a dispute; refund the buyer if the seller does not ship within 10 days of payment; and hold the payout while a dispute is being reviewed.</p>
 
 <h2>What we do not do</h2>
 <p>We never ask for your passphrase or private wallet keys. We do not sell your data or use it for advertising, and we do not share it with anyone other than as described on this page.</p>
@@ -73,12 +81,12 @@
 <h2>Where data is stored</h2>
 <ul>
 <li><strong>On your device:</strong> language, cart, and your last delivery address (to pre-fill the form next time).</li>
-<li><strong>On our servers:</strong> listings, orders, delivery details and reports. We use trusted infrastructure providers: Cloudflare to run the server and Supabase for the database.</li>
-<li><strong>On the Pi network:</strong> payments are processed by Pi and their records stay there under the network's rules.</li>
+<li><strong>On our servers:</strong> listings, orders, delivery details, disputes and reports. We use trusted infrastructure providers: Cloudflare to run the server and Supabase for the database.</li>
+<li><strong>On the Pi network:</strong> payments are processed by Pi and their records stay there under the network's rules, including the payment details you submitted (such as delivery details).</li>
 </ul>
 
 <h2>Retention and deleting your data</h2>
-<p>We keep orders and delivery details for as long as needed to complete the order and handle any dispute. You can ask us at any time to delete your delivery details, or your account and related data, by emailing us below with your username. We will act on the request within a reasonable time. We may retain minimal non-personal payment records where needed to protect legal rights.</p>
+<p>We keep orders, delivery details and disputes for as long as needed to complete the order and handle any dispute. You can ask us at any time to delete your delivery details, or your account and related data, by emailing us below with your username. We will act on the request within a reasonable time. We cannot delete what is recorded on the Pi network itself. We may retain minimal non-personal payment records where needed to protect legal rights.</p>
 
 <h2>Children</h2>
 <p>The app is not directed at anyone under 18.</p>
