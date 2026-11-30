@@ -436,7 +436,8 @@ function renderCartLabel() { $("tCart").textContent = `${t("cart")} (${cart.leng
 /* ============ Fashion subcategories ============ */
 const SUBCATS = ["men_clothes","women_clothes","men_shoes","women_shoes","men_watches","women_watches","bags","jackets"];
 // لاستبدال الأيقونة بصورة حقيقية لتصنيف فرعي: ضع رابط https هنا، مثل: men_shoes: "https://.../shoes.jpg"
-const SUB_PHOTO = {};
+const PHOTO_BASE = "https://hmzhalhwry223-lab.github.io/";   // صور التصنيفات: ارفع الملف باسم sc_<التصنيف>.jpg بجانب index.html
+const SUB_PHOTO = Object.fromEntries(SUBCATS.map(k => [k, PHOTO_BASE + "sc_" + k + ".jpg"]));
 const SUBSVG = {
  men_clothes:'<path d="M17 8 6 14l4 8 5-2v22h18V20l5 2 4-8-11-6"/><path d="M17 8l7 8 7-8M24 16v26"/>',
  women_clothes:'<path d="M20 5l4 6 4-6M20 5l-2 15-9 22h30l-9-22-2-15"/><path d="M18 20h12"/>',
@@ -882,7 +883,8 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("error", e => {
   const img = e.target;
-  if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) { const c = img.dataset.c; img.insertAdjacentHTML("afterend", img.dataset.s ? subIcon(img.dataset.s) : icon(c)); img.remove(); }
+  if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) { const c = img.dataset.c; if (img.dataset.s) { const sc = img.closest(".scard"); if (sc) sc.classList.remove("ph"); }
+    img.insertAdjacentHTML("afterend", img.dataset.s ? subIcon(img.dataset.s) : icon(c)); img.remove(); }
 }, true);
 $("q").addEventListener("input", render);
 $("lang").addEventListener("change", e => {
