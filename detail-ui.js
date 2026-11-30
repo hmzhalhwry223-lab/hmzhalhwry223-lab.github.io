@@ -1,5 +1,10 @@
-/* PiPrime: تصميم جديد لصفحة المنتج */
+/* PiPrime: تصميم صفحة المنتج + زر تعديل المنتج (يُحمَّل بعد السكريبت الرئيسي).
+   للتراجع: احذف سطر <script src="detail-ui.js"></script> من index.html
+   زر التعديل يحتاج مسار /api/products/update بالـ Worker */
 (function () {
+  var X = function (ar, en) { return lang === "ar" ? ar : en; };
+  var editId = null, esaving = false;
+
   var st = document.createElement("style");
   st.textContent =
     ".detail{padding:14px}" +
@@ -19,7 +24,8 @@
     ".buybar .bp{flex:1;min-width:0}" +
     ".buybar .bp small{display:block;font-size:11px;color:var(--mut)}" +
     ".buybar .bp strong{font-size:16px;color:var(--tx)}" +
-    ".buybar .pay,.buybar .gold{padding:12px 14px;border-radius:13px;font-size:14px}";
+    ".buybar .pay,.buybar .gold{padding:12px 14px;border-radius:13px;font-size:14px}" +
+    ".editbtn{width:100%;margin-top:14px;padding:12px;font-size:14px}";
   document.head.appendChild(st);
 
   showDetail = function (id, keepScroll) {
@@ -46,10 +52,65 @@
       '<p class="ddesc">' + esc(p.desc) + "</p>" +
       (p.variants ? optsHtml(p) : "") + bar +
       (isMine(p)
-        ? '<button class="del" data-del="' + esc(p.id) + '">' + esc(t("del")) + "</button>"
+        ? '<button class="soft editbtn" data-edit="' + esc(p.id) + '">✏️ ' + esc(X("تعديل المنتج", "Edit product")) + "</button>" +
+          '<button class="del" data-del="' + esc(p.id) + '">' + esc(t("del")) + "</button>"
         : '<button class="rep" data-report="' + esc(p.id) + '">' + esc(t("report")) + "</button>") +
       "</div>";
     if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
   };
   if (openId) showDetail(openId, true);
+
+  /* ---------- نافذة تعديل المنتج ---------- */
+  function openEdit(id) {
+    var p = products.find(function (x) { return x.id === id; });
+    if (!p || !isMine(p)) return;
+    editId = id;
+    var stockHtml = p.variants
+      ? '<div class="fg"><label>' + esc(t("vStockT")) + '</label><div id="pEVar">' +
+        Object.keys(p.variants.stock).map(function (k) {
+          return '<div class="vst"><span>' + esc(k.split("|").join(" / ")) + '</span><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-evk="' + esc(k) + '" value="' + (Number(p.variants.stock[k]) || 0) + '"></div>';
+        }).join("") + "</div></div>"
+      : '<div class="fg"><label>' + esc(X("الكمية المتوفرة", "Available quantity")) + '</label><input id="pEStock" type="number" step="1" min="0" max="9999" inputmode="numeric" value="' + p.stock + '"></div>';
+    modal(X("تعديل المنتج", "Edit product"),
+      '<div class="fg"><label>' + esc(t("name")) + '</label><input id="pETitle" maxlength="80" value="' + esc(p.title) + '"></div>' +
+      '<div class="fg"><label>' + esc(t("price")) + " (" + unit() + ')</label><input id="pEAmount" type="number" step="0.005" min="0.005" value="' + p.amount + '"></div>' +
+      stockHtml +
+      '<div class="fg"><label>' + esc(t("desc")) + '</label><textarea id="pEDesc" rows="3" maxlength="500">' + esc(p.desc) + "</textarea></div>" +
+      '<div class="err" id="pEErr"></div>' +
+      '<button class="full" data-esave="1">' + esc(X("حفظ التعديل", "Save changes")) + "</button>");
+  }
+
+  async function saveEdit() {
+    if (esaving) return;
+    var p = products.find(function (x) { return x.id === editId; });
+    if (!p) return;
+    var v = function (i) { return $(i).value.trim(); };
+    var amount = Number(v("pEAmount"));
+    var body = { id: p.id, title: v("pETitle"), description: v("pEDesc"), amount: amount };
+    if (!body.title || !body.description || !(amount > 0)) { $("pEErr").textContent = t("fill"); return; }
+    if (p.variants) {
+      var vs = {};
+      document.querySelectorAll("#pEVar [data-evk]").forEach(function (i) { vs[i.dataset.evk] = Math.max(0, Math.floor(Number(i.value) || 0)); });
+      body.variantStock = vs;
+    } else {
+      var s = Math.floor(Number(v("pEStock")));
+      if (!(s >= 0)) { $("pEErr").textContent = t("fill"); return; }
+      body.stock = s;
+    }
+    esaving = true; $("pEErr").textContent = t("saving");
+    try {
+      await api("/api/products/update", body, true);
+      selOpt[p.id] = [];
+      await loadProducts();
+      closeModal();
+      showDetail(p.id, true);
+    } catch (e) { $("pEErr").textContent = "Error: " + e.message; }
+    esaving = false;
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-edit],[data-esave]");
+    if (!b) return;
+    if (b.dataset.edit) openEdit(b.dataset.edit); else saveEdit();
+  });
 })();
