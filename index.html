@@ -120,6 +120,21 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 .dis{opacity:.5}
 .vst{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray);font-size:13px}
 .fg .vst input{width:84px;padding:6px 8px}
+.cats[hidden]{display:none}
+/* صفحة الأزياء والتصنيفات الفرعية */
+.grid.sub{grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid.sub{grid-template-columns:repeat(4,1fr)}}
+.fbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.fbar h2{font-size:17px;color:var(--tx)}
+.scard{position:relative;aspect-ratio:1/1.05;border-radius:18px;overflow:hidden;border:1px solid rgba(251,146,60,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;color:var(--gold);box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.scard svg{width:44%;height:44%;margin-bottom:6px}
+.scard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scard.ph{justify-content:flex-end}
+.scard.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),transparent 60%)}
+.scard .sn,.scard .sc{position:relative;z-index:1;color:#fff;text-align:center}
+.scard .sn{font-weight:800;font-size:14px}
+.scard .sc{font-size:11px;opacity:.8}
+.snone{grid-column:1/-1;background:var(--soft);color:var(--tx);border:1px dashed var(--softln);border-radius:12px;padding:10px;font-weight:800;font-size:13px}
 </style>
 </head>
 <body>
@@ -230,6 +245,8 @@ Object.assign(TX.en, {comNote:"Platform commission is 3% (minimum 0.01, never mo
 Object.assign(TX.ar, {imgBad:"تعذّرت قراءة الصورة، اختر صورة أخرى."});
 Object.assign(TX.en, {imgBad:"Could not read this image, choose another one."});
 Object.assign(TX.ar, {varT:"خيارات المنتج (مقاسات، ألوان...)",vNone:"بدون خيارات",vClothes:"ملابس: مقاسات وألوان",vShoes:"أحذية: أرقام وألوان",vKids:"ملابس أطفال: عمر أو مقاس",vCustom:"خيارات مخصصة",vSize:"المقاس",vShoe:"رقم الحذاء",vAge:"العمر (بالسنوات)",vColor:"اللون",vLabel:"اسم الخيار الأول",vValues:"قيم الخيار الأول (افصل بينها بفاصلة)",vLabel2:"اسم الخيار الثاني (اختياري)",vValues2:"قيم الخيار الثاني (افصل بينها بفاصلة)",vPh2:"مثال: أسود، أبيض، أزرق",vStockT:"الكمية لكل تركيبة",vTotal:"المجموع",vNeed:"أضف خيارات صحيحة وكمية واحدة على الأقل.",vTooMany:"التركيبات كثيرة، قلّل القيم (الحد 200 تركيبة، و20 قيمة لكل خيار).",pickOpts:"اختر كل الخيارات أولاً",chooseBtn:"اختر الخيارات",vOut:"غير متوفر",vAvail:"المتوفر",optsT:"الخيارات"});
+Object.assign(TX.ar, {fashionT:"الأزياء والملابس",sc_men_clothes:"ملابس رجالية",sc_women_clothes:"ملابس نسائية",sc_men_shoes:"أحذية رجالية",sc_women_shoes:"أحذية نسائية",sc_men_watches:"ساعات رجالية",sc_women_watches:"ساعات نسائية",sc_bags:"حقائب وإكسسوارات",sc_jackets:"جاكيتات ومعاطف",sc_none:"بدون تصنيف فرعي",subLabel:"التصنيف الفرعي *",subShort:"التصنيف الفرعي",subNeed:"اختر التصنيف الفرعي."});
+Object.assign(TX.en, {fashionT:"Fashion & Clothing",sc_men_clothes:"Men's clothing",sc_women_clothes:"Women's clothing",sc_men_shoes:"Men's shoes",sc_women_shoes:"Women's shoes",sc_men_watches:"Men's watches",sc_women_watches:"Women's watches",sc_bags:"Bags & accessories",sc_jackets:"Jackets & coats",sc_none:"No subcategory",subLabel:"Subcategory *",subShort:"Subcategory",subNeed:"Choose a subcategory."});
 Object.assign(TX.en, {varT:"Product options (sizes, colors...)",vNone:"No options",vClothes:"Clothing: sizes and colors",vShoes:"Shoes: sizes and colors",vKids:"Kids clothing: age or size",vCustom:"Custom options",vSize:"Size",vShoe:"Shoe size",vAge:"Age (years)",vColor:"Color",vLabel:"First option name",vValues:"First option values (comma separated)",vLabel2:"Second option name (optional)",vValues2:"Second option values (comma separated)",vPh2:"e.g. Black, White, Blue",vStockT:"Quantity per combination",vTotal:"Total",vNeed:"Add valid options and at least one item in stock.",vTooMany:"Too many combinations (max 200 combinations, 20 values per option).",pickOpts:"Choose all options first",chooseBtn:"Choose options",vOut:"Unavailable",vAvail:"In stock",optsT:"Options"});
 
 /* ============ State ============ */
@@ -265,7 +282,8 @@ async function loadProducts() {
     products = (d.products || []).slice().reverse().map(p => ({
       id: String(p.id), title: p.title, desc: p.description || "", cat: p.cat,
       amount: Number(p.amount) || 0, stock: Number(p.stock ?? 0) || 0, owner: p.owner || "", img: httpsUrl(p.img),
-      variants: p.variants && Array.isArray(p.variants.groups) && p.variants.stock ? p.variants : null
+      variants: p.variants && Array.isArray(p.variants.groups) && p.variants.stock ? p.variants : null,
+      sub: p.subcat || ""
     }));
   } catch (e) { setStatus("Error: " + e.message); }
   loaded = true; render();
@@ -363,12 +381,13 @@ function render() {
   const list = products.filter(p => {
     if (cat === "mine") return isMine(p);
     if (cat !== "all" && p.cat !== cat) return false;
-    return !q || [p.title, p.desc, p.owner, catLabel(p.cat)].some(v => String(v).toLowerCase().includes(q));
+    if (cat === "fashion" && sub && (sub === "_none" ? SUBCATS.includes(p.sub) : p.sub !== sub)) return false;
+    return !q || [p.title, p.desc, p.owner, catLabel(p.cat), p.sub ? t("sc_" + p.sub) : ""].some(v => String(v).toLowerCase().includes(q));
   });
   $("cats").innerHTML = ["all", ...CATS, "mine"].map(c =>
     `<button class="${c === cat ? "on" : ""}" data-cat="${c}">${CATSVG[c] ? icon(c) : ""}${esc(c === "all" ? t("all") : c === "mine" ? t("mine") : catLabel(c))}</button>`).join("");
   setStatus(loaded ? `${t("ready")} • ${list.length} ${t("count")}` : t("loading"));
-  $("grid").innerHTML = !loaded ? "" : list.length === 0
+  const prodHtml = !loaded ? "" : list.length === 0
     ? `<div class="empty"><h3>${esc(t("emptyT"))}</h3><p>${esc(t("emptyD"))}</p><button class="gold" data-act="add">${esc(t("add"))}</button></div>`
     : list.map(p => `<article class="card">
         <div class="thumb"${bg(p.cat)} data-open="${esc(p.id)}">${visual(p)}</div>
@@ -380,6 +399,10 @@ function render() {
           <div class="stk${p.stock > 0 ? "" : " out"}">${esc(p.stock > 0 ? t("stock") + ": " + p.stock : t("soldOut"))}</div>
           ${isMine(p) || p.stock <= 0 ? "" : `<div class="row"><button class="soft" data-open="${esc(p.id)}">${esc(t("open"))}</button>${p.variants ? `<button class="gold s" data-open="${esc(p.id)}">${esc(t("chooseBtn"))}</button>` : `<button class="gold s" data-cart="${esc(p.id)}">${esc(t("addCart"))}</button>`}</div>`}
         </div></article>`).join("");
+  const inFashion = cat === "fashion", landing = inFashion && !sub && !q;
+  $("cats").hidden = inFashion && !q;
+  $("grid").className = landing ? "grid sub" : "grid";
+  $("grid").innerHTML = !loaded ? "" : inFashion ? fashionBar() + (landing ? fashionCards() : prodHtml) : prodHtml;
   if (openId) showDetail(openId, true);
 }
 function showDetail(id, keepScroll) {
@@ -395,6 +418,7 @@ function showDetail(id, keepScroll) {
     <div class="spec"><span>${esc(t("price"))}</span><strong>${p.amount} ${unit()}</strong></div>
     <div class="spec"><span>${esc(t("stock"))}</span><strong>${p.stock > 0 ? p.stock : esc(t("soldOut"))}</strong></div>
     <div class="spec"><span>${esc(t("cat"))}</span><strong>${esc(catLabel(p.cat))}</strong></div>
+    ${p.sub ? `<div class="spec"><span>${esc(t("subShort"))}</span><strong>${esc(t("sc_" + p.sub))}</strong></div>` : ""}
     <div class="spec"><span>${esc(t("seller"))}</span><strong>${esc(p.owner)}</strong></div>
     ${p.variants ? optsHtml(p) : ""}
     ${isMine(p) || p.stock <= 0 ? "" : `<div class="row" style="margin-top:14px"><button class="pay${p.variants && !comboOf(p) ? " dis" : ""}" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold${p.variants && !comboOf(p) ? " dis" : ""}" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
@@ -404,6 +428,41 @@ function showDetail(id, keepScroll) {
 }
 function closeDetail() { openId = null; $("detail").hidden = true; $("detail").innerHTML = ""; $("home").hidden = false; }
 function renderCartLabel() { $("tCart").textContent = `${t("cart")} (${cart.length})`; }
+
+/* ============ Fashion subcategories ============ */
+const SUBCATS = ["men_clothes","women_clothes","men_shoes","women_shoes","men_watches","women_watches","bags","jackets"];
+// لاستبدال الأيقونة بصورة حقيقية لتصنيف فرعي: ضع رابط https هنا، مثل: men_shoes: "https://.../shoes.jpg"
+const SUB_PHOTO = {};
+const SUBSVG = {
+ men_clothes:'<path d="M17 8 6 14l4 8 5-2v22h18V20l5 2 4-8-11-6"/><path d="M17 8l7 8 7-8M24 16v26"/>',
+ women_clothes:'<path d="M20 5l4 6 4-6M20 5l-2 15-9 22h30l-9-22-2-15"/><path d="M18 20h12"/>',
+ men_shoes:'<path d="M5 14h8c0 6 4 9 10 10l11 3c6 1 9 3 9 7v2H5z"/><path d="M5 38h38M17 24l3 4M23 26l3 4"/>',
+ women_shoes:'<path d="M8 10v24c0 2 1 3 3 3h9l9-9c8 0 13 3 13 9v1"/><path d="M8 10c4 0 7 2 10 6 3 5 7 8 11 9"/><path d="M38 38l1 4"/>',
+ men_watches:'<circle cx="24" cy="24" r="9"/><path d="M24 19v5l3 3M19 15l1-9h8l1 9M19 33l1 9h8l1-9"/>',
+ women_watches:'<circle cx="24" cy="26" r="7"/><path d="M24 22v4l2 2M20 20l1-12h6l1 12M20 32l1 10h6l1-10"/><path d="M24 2l2.5 3L24 8l-2.5-3z"/>',
+ bags:'<path d="M8 18h32l3 22H5z"/><path d="M17 18v-4a7 7 0 0 1 14 0v4M17 26v2M31 26v2"/>',
+ jackets:'<path d="M17 7 7 14v27h8V23M31 7l10 7v27h-8V23"/><path d="M17 7l7 10 7-10M24 17v24M15 23v18M33 23v18"/>'
+};
+const SUBBG = {men_clothes:["#1e3a5f","#0b1220"],women_clothes:["#9d174d","#3b0764"],men_shoes:["#78350f","#1c1917"],women_shoes:["#be185d","#4c1d95"],men_watches:["#334155","#020617"],women_watches:["#b45309","#4a1d06"],bags:["#7c2d12","#1c1917"],jackets:["#14532d","#052e16"]};
+const subIcon = k => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SUBSVG[k] || ""}</svg>`;
+const subBg = k => { const g = SUBBG[k] || ["#065f46","#047857"]; return ` style="background:linear-gradient(145deg,${g[0]},${g[1]})"`; };
+let sub = "";   // التصنيف الفرعي المفتوح داخل قسم الملابس ("" = صفحة التصنيفات، "_none" = بدون تصنيف)
+const subLabel = k => k === "_none" ? t("sc_none") : t("sc_" + k);
+function fashionBar() {
+  const title = sub ? subLabel(sub) : t("fashionT");
+  return `<div class="fbar"><button class="back" data-act="fashionBack">${esc(t("back"))}</button><h2>${esc(title)}</h2></div>`;
+}
+function fashionCards() {
+  const fp = products.filter(p => p.cat === "fashion");
+  const none = fp.filter(p => !SUBCATS.includes(p.sub)).length;
+  return SUBCATS.map(k => {
+    const n = fp.filter(p => p.sub === k).length, ph = httpsUrl(SUB_PHOTO[k]);
+    return `<button class="scard${ph ? " ph" : ""}" data-sub="${k}"${subBg(k)}>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async" data-img data-s="${k}">` : subIcon(k)}<span class="sn">${esc(t("sc_" + k))}</span><span class="sc">${n} ${esc(t("count"))}</span></button>`;
+  }).join("") + (none ? `<button class="snone" data-sub="_none">${esc(t("sc_none"))} (${none})</button>` : "");
+}
+function toggleSub() {
+  const w = $("pSubWrap"), c = $("pCat"); if (w && c) w.hidden = c.value !== "fashion";
+}
 
 /* ============ Product options (variants) ============ */
 const cleanV = (s, n) => String(s ?? "").replace(/[\u0000-\u001f<>|"\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
@@ -548,6 +607,7 @@ function openAdd() {
   modal(t("newT"), `
     <div class="fg"><label>${esc(t("name"))}</label><input id="pTitle" maxlength="80"></div>
     <div class="fg"><label>${esc(t("cat"))}</label><select id="pCat">${opts}</select></div>
+    <div class="fg" id="pSubWrap"><label>${esc(t("subLabel"))}</label><select id="pSub">${SUBCATS.map(k => `<option value="${k}">${esc(t("sc_" + k))}</option>`).join("")}</select></div>
     <div class="fg"><label>${esc(t("price"))} (${unit()})</label><input id="pAmount" type="number" step="0.005" min="0.005" value="0.02"></div>
     <div class="comnote" id="pCom"></div>
     <div class="fg" id="pStockWrap"><label>${esc(t("qty"))}</label><input id="pStock" type="number" step="1" min="1" max="9999" value="1"></div>
@@ -559,6 +619,7 @@ function openAdd() {
     <button class="full" id="pSave" data-act="save">${esc(t("publish"))}</button>`);
   imgBlob = null; imgUrl = ""; imgJob = Promise.resolve();
   vType = "none"; varStock = {};
+  toggleSub();
   updateCom();
 }
 /* ---------- صورة المنتج من المعرض ---------- */
@@ -612,10 +673,11 @@ async function saveProduct() {
   try {
     const data = { title: v("pTitle"), cat: v("pCat"), amount, stock, description: v("pDesc") };
     if (variants) data.variants = variants;
+    if (data.cat === "fashion") data.subcat = $("pSub").value;
     await imgJob;
     data.img = await uploadImage();
     const d = await api("/api/products", data, true);
-    await loadProducts(); closeModal(); cat = "all"; showDetail(String(d.product.id));
+    await loadProducts(); closeModal(); cat = "all"; sub = ""; showDetail(String(d.product.id));
   } catch (e) { $("pErr").textContent = "Error: " + e.message; }
   saving = false;
 }
@@ -778,18 +840,20 @@ function setNav(id) { ["nHome","nOrd","nCart","nAcc"].forEach(n => $(n).classLis
 /* ============ Events (single delegated handler) ============ */
 const ACTS = {
   connect: () => { closeModal(); connect(); }, render, add: openAdd, save: saveProduct, close: closeModal,
-  home: () => { closeDetail(); cat = "all"; setNav("nHome"); render(); },
+  home: () => { closeDetail(); cat = "all"; sub = ""; setNav("nHome"); render(); },
+  fashionBack: () => { if (sub) sub = ""; else cat = "all"; render(); window.scrollTo({ top: 0 }); },
   orders: () => { setNav("nOrd"); openOrders(); },
   cart: () => { setNav("nCart"); openCart(); }, account: () => { setNav("nAcc"); openAccount(); },
   closeDetail, payCart, sendReport, shipGo, sendDispute, trackGo, theme: toggleTheme
 };
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-act],[data-cat],[data-open],[data-cart],[data-pay],[data-del],[data-rm],[data-report],[data-ost],[data-dispute],[data-vv]");
+  const el = e.target.closest("[data-act],[data-cat],[data-open],[data-cart],[data-pay],[data-del],[data-rm],[data-report],[data-ost],[data-dispute],[data-vv],[data-sub]");
   if (e.target.id === "modal") return closeModal();
   if (!el) return;
   const d = el.dataset;
   if (d.act && ACTS[d.act]) ACTS[d.act]();
-  else if (d.cat) { closeDetail(); cat = d.cat; render(); }
+  else if (d.cat) { closeDetail(); cat = d.cat; sub = ""; render(); window.scrollTo({ top: 0 }); }
+  else if (d.sub) { sub = d.sub; render(); window.scrollTo({ top: 0 }); }
   else if (d.open) { closeModal(); showDetail(d.open); }
   else if (d.cart) addToCart(d.cart);
   else if (d.pay) payOne(d.pay);
@@ -803,6 +867,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   if (e.target && e.target.id === "pImg") pickImage(e.target);
   else if (e.target && e.target.id === "pVarType") renderVarBox();
+  else if (e.target && e.target.id === "pCat") toggleSub();
 });
 document.addEventListener("input", e => {
   const el = e.target; if (!el) return;
@@ -812,7 +877,7 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("error", e => {
   const img = e.target;
-  if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) { const c = img.dataset.c; img.insertAdjacentHTML("afterend", icon(c)); img.remove(); }
+  if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) { const c = img.dataset.c; img.insertAdjacentHTML("afterend", img.dataset.s ? subIcon(img.dataset.s) : icon(c)); img.remove(); }
 }, true);
 $("q").addEventListener("input", render);
 $("lang").addEventListener("change", e => {
