@@ -177,6 +177,8 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 /* ============ Config ============ */
 const API = "https://piprime-api.alhwryh311.workers.dev";
 const SANDBOX = true;               // غيّرها إلى false عند الانتقال إلى Mainnet
+// صاحب المتجر (البائع الوحيد). لازم تطابق ALLOWED_SELLERS في worker.txt
+const OWNERS = ["ha173h", "wdf342"];
 const CART_KEY = "piprime_cart_v2", LANG_KEY = "piprime_lang_v1", SHIP_KEY = "piprime_ship_v1";
 const CATS = ["fashion","sports","beauty","auto","gaming","electronics","home","stores","services"];
 /* عمولة المنصة: لازم تطابق worker.js (للعرض فقط، الخصم الفعلي يتم بالخادم) */
@@ -207,7 +209,7 @@ ar:{dir:"rtl",connect:"ربط حساب Pi",search:"بحث",ph:"ابحث عن م�
  fashion:"ملابس",sports:"أدوات رياضية",beauty:"تجميل النساء",auto:"إكسسوارات سيارات",gaming:"قيمنغ",electronics:"إلكترونيات",home:"منزل وقهوة",stores:"المتاجر",services:"خدمات",
  add:"+ أضف منتجك",home_:"الرئيسية",cart:"السلة",acc:"حسابي",open:"فتح",addCart:"+ السلة",addCartFull:"إضافة للسلة",payPi:"دفع بـ Pi",
  back:"← رجوع",seller:"التاجر",cat:"القسم",price:"السعر",count:"عنصر",
- emptyT:"لا توجد منتجات بعد",emptyD:"كن أول تاجر ينشر منتجه هنا.",loading:"جارٍ التحميل...",
+ emptyT:"لا توجد منتجات بعد",emptyD:"لا توجد منتجات هنا حالياً.",loading:"جارٍ التحميل...",
  newT:"إضافة منتج",name:"اسم المنتج *",desc:"الوصف *",img:"صورة المنتج (اختياري)",publish:"نشر المنتج",
  del:"🗑️ حذف هذا المنتج",delQ:"حذف هذا المنتج نهائياً؟",deleted:"✓ تم حذف المنتج",
  needPi:"افتح التطبيق داخل Pi Browser لتسجيل الدخول.",needLogin:"سجّل الدخول بحساب Pi أولاً.",
@@ -220,7 +222,7 @@ en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or servic
  fashion:"Fashion",sports:"Sports",beauty:"Women's beauty",auto:"Auto accessories",gaming:"Gaming",electronics:"Electronics",home:"Home & coffee",stores:"Stores",services:"Services",
  add:"+ Add product",home_:"Home",cart:"Cart",acc:"Account",open:"Open",addCart:"+ Cart",addCartFull:"Add to cart",payPi:"Pay with Pi",
  back:"← Back",seller:"Seller",cat:"Category",price:"Price",count:"items",
- emptyT:"No products yet",emptyD:"Be the first merchant to list a product here.",loading:"Loading...",
+ emptyT:"No products yet",emptyD:"No products here yet.",loading:"Loading...",
  newT:"Add product",name:"Product name *",desc:"Description *",img:"Product photo (optional)",publish:"Publish product",
  del:"🗑️ Delete this product",delQ:"Delete this product permanently?",deleted:"✓ Product deleted",
  needPi:"Open the app inside Pi Browser to sign in.",needLogin:"Sign in with Pi first.",
@@ -262,6 +264,7 @@ const unit = () => SANDBOX ? "Test-Pi" : "Pi";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const httpsUrl = u => { try { const p = new URL(String(u || "").trim()); return p.protocol === "https:" ? p.href : ""; } catch (e) { return ""; } };
 const me = () => user ? "@" + user.username : "";
+const isOwner = () => !!user && OWNERS.includes(String(user.username).toLowerCase());
 const isMine = p => me() && String(p.owner).toLowerCase() === me().toLowerCase();
 const setStatus = m => { $("status").textContent = m; };
 const catLabel = c => t(c) || c;
@@ -384,11 +387,12 @@ function render() {
     if (cat === "fashion" && sub && (sub === "_none" ? SUBCATS.includes(p.sub) : p.sub !== sub)) return false;
     return !q || [p.title, p.desc, p.owner, catLabel(p.cat), p.sub ? t("sc_" + p.sub) : ""].some(v => String(v).toLowerCase().includes(q));
   });
+  $("addBtn").hidden = !isOwner();
   $("cats").innerHTML = ["all", ...CATS, "mine"].map(c =>
     `<button class="${c === cat ? "on" : ""}" data-cat="${c}">${CATSVG[c] ? icon(c) : ""}${esc(c === "all" ? t("all") : c === "mine" ? t("mine") : catLabel(c))}</button>`).join("");
   setStatus(loaded ? `${t("ready")} • ${list.length} ${t("count")}` : t("loading"));
   const prodHtml = !loaded ? "" : list.length === 0
-    ? `<div class="empty"><h3>${esc(t("emptyT"))}</h3><p>${esc(t("emptyD"))}</p><button class="gold" data-act="add">${esc(t("add"))}</button></div>`
+    ? `<div class="empty"><h3>${esc(t("emptyT"))}</h3><p>${esc(t("emptyD"))}</p>${isOwner() ? `<button class="gold" data-act="add">${esc(t("add"))}</button>` : ""}</div>`
     : list.map(p => `<article class="card">
         <div class="thumb"${bg(p.cat)} data-open="${esc(p.id)}">${visual(p)}</div>
         <div class="cb">
@@ -603,6 +607,7 @@ function updateCom() {
 }
 function openAdd() {
   if (!user) { connect().then(ok => ok && openAdd()); return; }
+  if (!isOwner()) return;
   const opts = CATS.map(c => `<option value="${c}">${esc(catLabel(c))}</option>`).join("");
   modal(t("newT"), `
     <div class="fg"><label>${esc(t("name"))}</label><input id="pTitle" maxlength="80"></div>
