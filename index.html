@@ -109,6 +109,17 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 .prev{display:block;max-width:100%;max-height:180px;border-radius:12px;margin-top:8px}
 .prev[hidden]{display:none}
 .bar{flex-wrap:wrap}
+/* خيارات المنتج */
+.vgrp{margin-top:14px}
+.vgrp b{display:block;font-size:12.5px;color:var(--tx);margin-bottom:6px}
+.vrow{display:flex;flex-wrap:wrap;gap:6px}
+.vopt{background:var(--gray);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px}
+.vopt.on{background:var(--p2);color:#fff;border-color:var(--tx)}
+.vopt:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.vnote{font-size:12.5px;color:var(--mut);margin-top:8px}
+.dis{opacity:.5}
+.vst{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray);font-size:13px}
+.fg .vst input{width:84px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -218,6 +229,8 @@ Object.assign(TX.en, {comNote:"Platform commission is 3% (minimum 0.01, never mo
 
 Object.assign(TX.ar, {imgBad:"تعذّرت قراءة الصورة، اختر صورة أخرى."});
 Object.assign(TX.en, {imgBad:"Could not read this image, choose another one."});
+Object.assign(TX.ar, {varT:"خيارات المنتج (مقاسات، ألوان...)",vNone:"بدون خيارات",vClothes:"ملابس: مقاسات وألوان",vShoes:"أحذية: أرقام وألوان",vKids:"ملابس أطفال: عمر أو مقاس",vCustom:"خيارات مخصصة",vSize:"المقاس",vShoe:"رقم الحذاء",vAge:"العمر (بالسنوات)",vColor:"اللون",vLabel:"اسم الخيار الأول",vValues:"قيم الخيار الأول (افصل بينها بفاصلة)",vLabel2:"اسم الخيار الثاني (اختياري)",vValues2:"قيم الخيار الثاني (افصل بينها بفاصلة)",vPh2:"مثال: أسود، أبيض، أزرق",vStockT:"الكمية لكل تركيبة",vTotal:"المجموع",vNeed:"أضف خيارات صحيحة وكمية واحدة على الأقل.",vTooMany:"التركيبات كثيرة، قلّل القيم (الحد 200 تركيبة، و20 قيمة لكل خيار).",pickOpts:"اختر كل الخيارات أولاً",chooseBtn:"اختر الخيارات",vOut:"غير متوفر",vAvail:"المتوفر",optsT:"الخيارات"});
+Object.assign(TX.en, {varT:"Product options (sizes, colors...)",vNone:"No options",vClothes:"Clothing: sizes and colors",vShoes:"Shoes: sizes and colors",vKids:"Kids clothing: age or size",vCustom:"Custom options",vSize:"Size",vShoe:"Shoe size",vAge:"Age (years)",vColor:"Color",vLabel:"First option name",vValues:"First option values (comma separated)",vLabel2:"Second option name (optional)",vValues2:"Second option values (comma separated)",vPh2:"e.g. Black, White, Blue",vStockT:"Quantity per combination",vTotal:"Total",vNeed:"Add valid options and at least one item in stock.",vTooMany:"Too many combinations (max 200 combinations, 20 values per option).",pickOpts:"Choose all options first",chooseBtn:"Choose options",vOut:"Unavailable",vAvail:"In stock",optsT:"Options"});
 
 /* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
@@ -251,7 +264,8 @@ async function loadProducts() {
     const d = await api("/api/products");
     products = (d.products || []).slice().reverse().map(p => ({
       id: String(p.id), title: p.title, desc: p.description || "", cat: p.cat,
-      amount: Number(p.amount) || 0, stock: Number(p.stock ?? 0) || 0, owner: p.owner || "", img: httpsUrl(p.img)
+      amount: Number(p.amount) || 0, stock: Number(p.stock ?? 0) || 0, owner: p.owner || "", img: httpsUrl(p.img),
+      variants: p.variants && Array.isArray(p.variants.groups) && p.variants.stock ? p.variants : null
     }));
   } catch (e) { setStatus("Error: " + e.message); }
   loaded = true; render();
@@ -364,7 +378,7 @@ function render() {
           <div class="own">${esc(p.owner)} • ${esc(catLabel(p.cat))}</div>
           <div class="pr">${p.amount} ${unit()}</div>
           <div class="stk${p.stock > 0 ? "" : " out"}">${esc(p.stock > 0 ? t("stock") + ": " + p.stock : t("soldOut"))}</div>
-          ${isMine(p) || p.stock <= 0 ? "" : `<div class="row"><button class="soft" data-open="${esc(p.id)}">${esc(t("open"))}</button><button class="gold s" data-cart="${esc(p.id)}">${esc(t("addCart"))}</button></div>`}
+          ${isMine(p) || p.stock <= 0 ? "" : `<div class="row"><button class="soft" data-open="${esc(p.id)}">${esc(t("open"))}</button>${p.variants ? `<button class="gold s" data-open="${esc(p.id)}">${esc(t("chooseBtn"))}</button>` : `<button class="gold s" data-cart="${esc(p.id)}">${esc(t("addCart"))}</button>`}</div>`}
         </div></article>`).join("");
   if (openId) showDetail(openId, true);
 }
@@ -382,7 +396,8 @@ function showDetail(id, keepScroll) {
     <div class="spec"><span>${esc(t("stock"))}</span><strong>${p.stock > 0 ? p.stock : esc(t("soldOut"))}</strong></div>
     <div class="spec"><span>${esc(t("cat"))}</span><strong>${esc(catLabel(p.cat))}</strong></div>
     <div class="spec"><span>${esc(t("seller"))}</span><strong>${esc(p.owner)}</strong></div>
-    ${isMine(p) || p.stock <= 0 ? "" : `<div class="row" style="margin-top:14px"><button class="pay" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
+    ${p.variants ? optsHtml(p) : ""}
+    ${isMine(p) || p.stock <= 0 ? "" : `<div class="row" style="margin-top:14px"><button class="pay${p.variants && !comboOf(p) ? " dis" : ""}" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold${p.variants && !comboOf(p) ? " dis" : ""}" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
     ${isMine(p) ? `<button class="del" data-del="${esc(p.id)}">${esc(t("del"))}</button>` : `<button class="rep" data-report="${esc(p.id)}">${esc(t("report"))}</button>`}
   </div>`;
   if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -390,33 +405,132 @@ function showDetail(id, keepScroll) {
 function closeDetail() { openId = null; $("detail").hidden = true; $("detail").innerHTML = ""; $("home").hidden = false; }
 function renderCartLabel() { $("tCart").textContent = `${t("cart")} (${cart.length})`; }
 
+/* ============ Product options (variants) ============ */
+const cleanV = (s, n) => String(s ?? "").replace(/[\u0000-\u001f<>|"\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const selOpt = {};   // اختيار الزبون لكل منتج: id -> [قيمة لكل مجموعة]
+let vType = "none", varStock = {};
+const comboOf = p => { const s = selOpt[p.id] || []; return p.variants && s.length === p.variants.groups.length && p.variants.groups.every((g, i) => s[i]) ? s.join("|") : ""; };
+const comboStock = (p, k) => Number((p.variants.stock || {})[k]) || 0;
+// هل في تركيبة متوفرة تجمع هذه القيمة مع اختيارات الزبون الحالية؟
+function valAvail(p, gi, val) {
+  const s = (selOpt[p.id] || []).slice(); s[gi] = val;
+  return Object.entries(p.variants.stock).some(([k, n]) => Number(n) > 0 && k.split("|").every((x, i) => s[i] == null || s[i] === "" || x === s[i]));
+}
+function optsHtml(p) {
+  const s = selOpt[p.id] || [], k = comboOf(p);
+  const grp = p.variants.groups.map((g, gi) => `<div class="vgrp"><b>${esc(g.label)} *</b><div class="vrow">` +
+    g.values.map(v => { const on = s[gi] === v, av = on || valAvail(p, gi, v);
+      return `<button class="vopt${on ? " on" : ""}" data-vg="${gi}" data-vv="${esc(v)}"${av ? "" : " disabled"}>${esc(v)}${av ? "" : " • " + esc(t("vOut"))}</button>`; }).join("") + `</div></div>`).join("");
+  return grp + (k ? `<div class="vnote">${esc(t("vAvail"))}: <strong>${comboStock(p, k)}</strong></div>` : `<div class="vnote">${esc(t("pickOpts"))}</div>`);
+}
+function pickOpt(gi, val) {
+  const p = products.find(x => x.id === openId); if (!p || !p.variants) return;
+  gi = Number(gi);
+  const s = selOpt[p.id] || (selOpt[p.id] = []);
+  if (s[gi] === val) s[gi] = undefined;
+  else if (valAvail(p, gi, val)) s[gi] = val;
+  showDetail(p.id, true);
+}
+const VPRESET = {
+  clothes: { l1: "vSize", v1: "S, M, L, XL, XXL", l2: "vColor" },
+  shoes: { l1: "vShoe", v1: "36, 37, 38, 39, 40, 41, 42, 43, 44, 45", l2: "vColor" },
+  kids: { l1: "vAge", v1: "1-2, 3-4, 5-6, 7-8, 9-10", l2: "vColor" },
+  custom: { l1: "", v1: "", l2: "" }
+};
+const parseVals = str => [...new Set(String(str || "").split(/[,،\n]/).map(x => cleanV(x, 24)).filter(Boolean))];
+function readGroups() {
+  const gs = [];
+  [["pVL1", "pVV1"], ["pVL2", "pVV2"]].forEach(([l, v]) => {
+    const le = $(l), ve = $(v); if (!le || !ve) return;
+    const label = cleanV(le.value, 30), values = parseVals(ve.value);
+    if (label && values.length) gs.push({ label, values });
+  });
+  return gs;
+}
+function combosOf(gs) {
+  let c = [[]];
+  for (const g of gs) { c = c.flatMap(x => g.values.map(v => [...x, v])); if (c.length > 200) return null; }
+  return c;
+}
+function renderVarBox() {
+  const box = $("pVarBox"); if (!box) return;
+  vType = $("pVarType").value; varStock = {};
+  $("pStockWrap").hidden = vType !== "none";
+  if (vType === "none") { box.innerHTML = ""; return; }
+  const pr = VPRESET[vType];
+  box.innerHTML = `
+    <div class="fg"><label>${esc(t("vLabel"))}</label><input id="pVL1" data-vin="1" maxlength="30" value="${esc(pr.l1 ? t(pr.l1) : "")}"></div>
+    <div class="fg"><label>${esc(t("vValues"))}</label><input id="pVV1" data-vin="1" value="${esc(pr.v1)}"></div>
+    <div class="fg"><label>${esc(t("vLabel2"))}</label><input id="pVL2" data-vin="1" maxlength="30" value="${esc(pr.l2 ? t(pr.l2) : "")}"></div>
+    <div class="fg"><label>${esc(t("vValues2"))}</label><input id="pVV2" data-vin="1" placeholder="${esc(t("vPh2"))}"></div>
+    <div class="fg"><label>${esc(t("vStockT"))}</label><div id="pVTable"></div><div class="own" id="pVTot"></div></div>`;
+  rebuildVarTable();
+}
+function updVarTot() {
+  const el = $("pVTot"); if (!el) return;
+  const tot = [...document.querySelectorAll("#pVTable [data-vk]")].reduce((s, i) => s + Math.max(0, Math.floor(Number(i.value) || 0)), 0);
+  el.textContent = t("vTotal") + ": " + tot;
+}
+function rebuildVarTable() {
+  const tb = $("pVTable"); if (!tb) return;
+  const gs = readGroups();
+  const cs = gs.length && !gs.some(g => g.values.length > 20) ? combosOf(gs) : gs.length ? null : [];
+  if (cs === null) { tb.innerHTML = `<div class="err">${esc(t("vTooMany"))}</div>`; $("pVTot").textContent = ""; return; }
+  tb.innerHTML = cs.map(c => { const k = c.join("|"); if (varStock[k] === undefined) varStock[k] = 1;
+    return `<div class="vst"><span>${esc(c.join(" / "))}</span><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-vk="${esc(k)}" value="${varStock[k]}"></div>`; }).join("");
+  updVarTot();
+}
+// يرجع null (بدون خيارات)، أو false (خيارات غير صالحة)، أو {groups, stock}
+function collectVariants() {
+  if (vType === "none") return null;
+  const gs = readGroups();
+  if (!gs.length || gs.some(g => g.values.length > 20) || combosOf(gs) === null) return false;
+  const stock = {};
+  document.querySelectorAll("#pVTable [data-vk]").forEach(i => { stock[i.dataset.vk] = Math.min(9999, Math.max(0, Math.floor(Number(i.value) || 0))); });
+  if (!Object.keys(stock).length || Object.values(stock).reduce((a, n) => a + n, 0) < 1) return false;
+  return { groups: gs, stock };
+}
+
 /* ============ Cart ============ */
 function addToCart(id) {
   const p = products.find(x => x.id === id); if (!p) return;
   if (isMine(p)) return;
   if (p.stock <= 0) { setStatus(t("soldOut")); return; }
-  if (cart.some(i => i.id === id)) return;
+  let opt = "", optLabel = "";
+  if (p.variants) {
+    opt = comboOf(p);
+    if (!opt || comboStock(p, opt) <= 0) { modal(t("cart"), `<p>${esc(t("pickOpts"))}</p>`); return; }
+    optLabel = p.variants.groups.map((g, i) => g.label + ": " + opt.split("|")[i]).join(" • ");
+  }
+  const ex = cart.find(i => i.id === id);
+  if (ex) { if (p.variants) { ex.opt = opt; ex.optLabel = optLabel; saveCart(); setStatus(t("inCart") + ": " + p.title); } return; }
   if (cart.length && cart[0].owner.toLowerCase() !== p.owner.toLowerCase()) { modal(t("cart"), `<p>${esc(t("oneSeller"))}</p>`); return; }
-  cart.push({ id: p.id, title: p.title, amount: p.amount, owner: p.owner });
+  cart.push({ id: p.id, title: p.title, amount: p.amount, owner: p.owner, opt, optLabel });
   saveCart(); renderCartLabel(); setStatus(t("inCart") + ": " + p.title);
 }
 function openCart() {
   if (!cart.length) { modal(t("cart"), `<p>${esc(t("cartEmpty"))}</p>`); return; }
   const total = Number(cart.reduce((s, i) => s + i.amount, 0).toFixed(4));
-  modal(t("cart"), cart.map((i, k) => `<div class="li"><div><strong>${esc(i.title)}</strong><div class="own">${i.amount} ${unit()}</div></div><button class="x" data-rm="${k}">×</button></div>`).join("") +
+  modal(t("cart"), cart.map((i, k) => `<div class="li"><div><strong>${esc(i.title)}</strong><div class="own">${i.amount} ${unit()}</div>${i.optLabel ? `<div class="own">${esc(i.optLabel)}</div>` : ""}</div><button class="x" data-rm="${k}">×</button></div>`).join("") +
     `<p style="margin:12px 0;font-weight:800;color:var(--tx)">${esc(t("total"))}: ${total} ${unit()}</p><button class="full" data-act="payCart">${esc(t("payPi"))}</button>`);
 }
 function payCart() {
   if (!cart.length) return;
   closeModal();
   const items = cart.slice(), total = Number(items.reduce((s, i) => s + i.amount, 0).toFixed(4));
-  askShip(ship => pay(total, `PiPrime (${items.length})`, { itemIds: items.map(i => i.id), seller: items[0].owner, ship }));
+  askShip(ship => pay(total, `PiPrime (${items.length})`, { itemIds: items.map(i => i.id), seller: items[0].owner, ship, options: Object.fromEntries(items.filter(i => i.opt).map(i => [i.id, i.opt])) }));
 }
 function payOne(id) {
   const p = products.find(x => x.id === id); if (!p) return;
   if (isMine(p)) return;
   if (p.stock <= 0) { setStatus(t("soldOut")); return; }
-  askShip(ship => pay(p.amount, "PiPrime: " + p.title, { itemIds: [p.id], seller: p.owner, ship }));
+  const options = {};
+  if (p.variants) {
+    const k = comboOf(p);
+    if (!k || comboStock(p, k) <= 0) { modal(t("cart"), `<p>${esc(t("pickOpts"))}</p>`); return; }
+    options[p.id] = k;
+  }
+  askShip(ship => pay(p.amount, "PiPrime: " + p.title, { itemIds: [p.id], seller: p.owner, ship, options }));
 }
 
 /* ============ Products ============ */
@@ -436,12 +550,15 @@ function openAdd() {
     <div class="fg"><label>${esc(t("cat"))}</label><select id="pCat">${opts}</select></div>
     <div class="fg"><label>${esc(t("price"))} (${unit()})</label><input id="pAmount" type="number" step="0.005" min="0.005" value="0.02"></div>
     <div class="comnote" id="pCom"></div>
-    <div class="fg"><label>${esc(t("qty"))}</label><input id="pStock" type="number" step="1" min="1" max="9999" value="1"></div>
+    <div class="fg" id="pStockWrap"><label>${esc(t("qty"))}</label><input id="pStock" type="number" step="1" min="1" max="9999" value="1"></div>
+    <div class="fg"><label>${esc(t("varT"))}</label><select id="pVarType"><option value="none">${esc(t("vNone"))}</option><option value="clothes">${esc(t("vClothes"))}</option><option value="shoes">${esc(t("vShoes"))}</option><option value="kids">${esc(t("vKids"))}</option><option value="custom">${esc(t("vCustom"))}</option></select></div>
+    <div id="pVarBox"></div>
     <div class="fg"><label>${esc(t("img"))}</label><input id="pImg" type="file" accept="image/*"><img id="pPrev" class="prev" alt="" hidden></div>
     <div class="fg"><label>${esc(t("desc"))}</label><textarea id="pDesc" rows="3" maxlength="500"></textarea></div>
     <div class="err" id="pErr"></div>
     <button class="full" id="pSave" data-act="save">${esc(t("publish"))}</button>`);
   imgBlob = null; imgUrl = ""; imgJob = Promise.resolve();
+  vType = "none"; varStock = {};
   updateCom();
 }
 /* ---------- صورة المنتج من المعرض ---------- */
@@ -487,11 +604,14 @@ async function saveProduct() {
   if (saving) return;
   const v = id => $(id).value.trim();
   const amount = Number(v("pAmount"));
-  const stock = Math.floor(Number(v("pStock")));
+  const variants = collectVariants();
+  if (variants === false) { $("pErr").textContent = t("vNeed"); return; }
+  const stock = variants ? Object.values(variants.stock).reduce((a, n) => a + n, 0) : Math.floor(Number(v("pStock")));
   if (!v("pTitle") || !v("pDesc") || !(amount > 0) || !(stock >= 1)) { $("pErr").textContent = t("fill"); return; }
   saving = true; $("pErr").textContent = t("saving");
   try {
     const data = { title: v("pTitle"), cat: v("pCat"), amount, stock, description: v("pDesc") };
+    if (variants) data.variants = variants;
     await imgJob;
     data.img = await uploadImage();
     const d = await api("/api/products", data, true);
@@ -562,6 +682,8 @@ async function openOrders() {
       const role = isBuyer && isSeller ? t("asBuyer") + " + " + t("asSeller") : t(isBuyer ? "asBuyer" : "asSeller");
       const other = isBuyer ? o.seller : o.buyer;
       const sh = parseShip(o.ship);
+      const selList = Array.isArray(o.selected_options) ? o.selected_options : [];
+      const selHtml = selList.map(x => `<div class="shipbox"><b>${esc(t("optsT"))}${selList.length > 1 ? " (" + esc(x.title) + ")" : ""}:</b> ${(x.options || []).map(z => esc(z.label) + ": " + esc(z.value)).join(" • ")}</div>`).join("");
       const shipHtml = sh ? `<div class="shipbox"><b>${esc(t("sTo"))}:</b> ${esc(sh.name)} • <a href="tel:${esc(sh.phone)}">${esc(sh.phone)}</a><br>${esc(sh.city)}، ${esc(sh.addr)}${sh.note ? `<br><span class="own">${esc(sh.note)}</span>` : ""}</div>` : "";
       const trHtml = o.tracking_number ? `<div class="shipbox"><b>${esc(t("trShow"))}:</b> ${esc(o.carrier || "")} • <bdi>${esc(o.tracking_number)}</bdi></div>` : "";
       const left = o.status === "shipped" && o.shipped_at ? Math.max(0, Math.ceil(7 - (Date.now() - new Date(o.shipped_at)) / 864e5)) : null;
@@ -575,6 +697,7 @@ async function openOrders() {
         <div class="own" style="margin:4px 0"><bdi>${esc(other)}</bdi> • <bdi>${Number(o.amount)} ${unit()}</bdi> • <bdi>${esc(new Date(o.created_at).toLocaleDateString(lang))}</bdi></div>
         <div style="font-weight:800;color:var(--tx)">${esc(statusLabel(o))}</div>
         ${shipHtml}
+        ${selHtml}
         ${trHtml}
         ${payNote ? `<div class="own" style="margin-top:4px">${esc(payNote)}</div>` : ""}
         ${info ? `<div class="own" style="margin-top:4px">${esc(info)}</div>` : ""}
@@ -661,7 +784,7 @@ const ACTS = {
   closeDetail, payCart, sendReport, shipGo, sendDispute, trackGo, theme: toggleTheme
 };
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-act],[data-cat],[data-open],[data-cart],[data-pay],[data-del],[data-rm],[data-report],[data-ost],[data-dispute]");
+  const el = e.target.closest("[data-act],[data-cat],[data-open],[data-cart],[data-pay],[data-del],[data-rm],[data-report],[data-ost],[data-dispute],[data-vv]");
   if (e.target.id === "modal") return closeModal();
   if (!el) return;
   const d = el.dataset;
@@ -674,10 +797,19 @@ document.addEventListener("click", e => {
   else if (d.report) openReport(d.report);
   else if (d.dispute) openDispute(d.dispute);
   else if (d.ost) { const [oid, st] = d.ost.split(":"); if (st === "shipped") openTrack(oid); else setOrder(oid, st); }
+  else if (d.vv !== undefined) pickOpt(d.vg, d.vv);
   else if (d.rm !== undefined) { cart.splice(Number(d.rm), 1); saveCart(); renderCartLabel(); openCart(); }
 });
-document.addEventListener("change", e => { if (e.target && e.target.id === "pImg") pickImage(e.target); });
-document.addEventListener("input", e => { if (e.target && e.target.id === "pAmount") updateCom(); });
+document.addEventListener("change", e => {
+  if (e.target && e.target.id === "pImg") pickImage(e.target);
+  else if (e.target && e.target.id === "pVarType") renderVarBox();
+});
+document.addEventListener("input", e => {
+  const el = e.target; if (!el) return;
+  if (el.id === "pAmount") updateCom();
+  else if (el.dataset && el.dataset.vin) rebuildVarTable();
+  else if (el.dataset && el.dataset.vk !== undefined) { varStock[el.dataset.vk] = Math.max(0, Math.floor(Number(el.value) || 0)); updVarTot(); }
+});
 document.addEventListener("error", e => {
   const img = e.target;
   if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) { const c = img.dataset.c; img.insertAdjacentHTML("afterend", icon(c)); img.remove(); }
