@@ -754,7 +754,7 @@ async function openOrders() {
       const selHtml = selList.map(x => `<div class="shipbox"><b>${esc(t("optsT"))}${selList.length > 1 ? " (" + esc(x.title) + ")" : ""}:</b> ${(x.options || []).map(z => esc(z.label) + ": " + esc(z.value)).join(" • ")}</div>`).join("");
       const shipHtml = sh ? `<div class="shipbox"><b>${esc(t("sTo"))}:</b> ${esc(sh.name)} • <a href="tel:${esc(sh.phone)}">${esc(sh.phone)}</a><br>${esc(sh.city)}، ${esc(sh.addr)}${sh.note ? `<br><span class="own">${esc(sh.note)}</span>` : ""}</div>` : "";
       const trHtml = o.tracking_number ? `<div class="shipbox"><b>${esc(t("trShow"))}:</b> ${esc(o.carrier || "")} • <bdi>${esc(o.tracking_number)}</bdi></div>` : "";
-      const left = o.status === "shipped" && o.shipped_at ? Math.max(0, Math.ceil(7 - (Date.now() - new Date(o.shipped_at)) / 864e5)) : null;
+      const left = o.status === "shipped" && o.shipped_at ? Math.max(0, Math.ceil(12 - (Date.now() - new Date(o.shipped_at)) / 864e5)) : null;
       const dueLeft = o.status === "paid" ? Math.max(0, Math.ceil(10 - (Date.now() - new Date(o.created_at)) / 864e5)) : null;
       const info = o.disputed ? "⚠️ " + t("disputed") : left !== null ? t(isBuyer ? "autoB" : "autoS").replace("{n}", left) : dueLeft !== null ? t(isBuyer ? "dueB" : "dueS").replace("{n}", dueLeft) : "";
       const canDispute = isBuyer && !o.disputed && (o.status === "paid" || o.status === "shipped");
