@@ -1,9 +1,10 @@
 /* PiPrime: تصميم صفحة المنتج + زر تعديل المنتج (يُحمَّل بعد السكريبت الرئيسي).
    للتراجع: احذف سطر <script src="detail-ui.js"></script> من index.html
-   زر التعديل يحتاج مسار /api/products/update بالـ Worker */
+   زر التعديل يحتاج مسار /api/products/update بالـ Worker (يقبل img لتغيير الصورة) */
 (function () {
   var X = function (ar, en) { return lang === "ar" ? ar : en; };
   var editId = null, esaving = false;
+  var eImgBlob = null, eImgJob = Promise.resolve();
 
   var st = document.createElement("style");
   st.textContent =
@@ -65,19 +66,42 @@
     var p = products.find(function (x) { return x.id === id; });
     if (!p || !isMine(p)) return;
     editId = id;
+    eImgBlob = null; eImgJob = Promise.resolve();
     var stockHtml = p.variants
       ? '<div class="fg"><label>' + esc(t("vStockT")) + '</label><div id="pEVar">' +
         Object.keys(p.variants.stock).map(function (k) {
           return '<div class="vst"><span>' + esc(k.split("|").join(" / ")) + '</span><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-evk="' + esc(k) + '" value="' + (Number(p.variants.stock[k]) || 0) + '"></div>';
         }).join("") + "</div></div>"
       : '<div class="fg"><label>' + esc(X("الكمية المتوفرة", "Available quantity")) + '</label><input id="pEStock" type="number" step="1" min="0" max="9999" inputmode="numeric" value="' + p.stock + '"></div>';
+    var curImg = p.img ? '<img id="pEPrev" class="prev" alt="" src="' + esc(p.img) + '">' : '<img id="pEPrev" class="prev" alt="" hidden>';
     modal(X("تعديل المنتج", "Edit product"),
       '<div class="fg"><label>' + esc(t("name")) + '</label><input id="pETitle" maxlength="80" value="' + esc(p.title) + '"></div>' +
       '<div class="fg"><label>' + esc(t("price")) + " (" + unit() + ')</label><input id="pEAmount" type="number" step="0.005" min="0.005" value="' + p.amount + '"></div>' +
       stockHtml +
+      '<div class="fg"><label>' + esc(X("تغيير صورة المنتج (اختياري)", "Change product photo (optional)")) + '</label><input id="pEImg" type="file" accept="image/*">' + curImg + "</div>" +
       '<div class="fg"><label>' + esc(t("desc")) + '</label><textarea id="pEDesc" rows="3" maxlength="500">' + esc(p.desc) + "</textarea></div>" +
       '<div class="err" id="pEErr"></div>' +
       '<button class="full" data-esave="1">' + esc(X("حفظ التعديل", "Save changes")) + "</button>");
+  }
+
+  // اختيار صورة جديدة: نصغّرها بنفس دالة الإضافة (shrinkImage بالسكريبت الرئيسي)
+  function pickEditImage(input) {
+    var file = input.files && input.files[0], prev = $("pEPrev");
+    eImgBlob = null;
+    $("pEErr").textContent = "";
+    if (!file) { eImgJob = Promise.resolve(); return; }
+    eImgJob = shrinkImage(file).then(function (b) {
+      if (input.files[0] !== file) return;
+      eImgBlob = b; prev.src = URL.createObjectURL(b); prev.hidden = false;
+    }).catch(function (e) { input.value = ""; $("pEErr").textContent = e.message; });
+  }
+
+  async function uploadEditImage() {
+    if (!eImgBlob) return "";
+    var r = await fetch(API + "/api/upload", { method: "POST", headers: { "Content-Type": "image/jpeg", Authorization: "Bearer " + token }, body: eImgBlob });
+    var d = await r.json().catch(function () { return null; });
+    if (!r.ok || !d || !d.url) throw new Error((d && d.error) || "HTTP " + r.status);
+    return d.url;
   }
 
   async function saveEdit() {
@@ -99,6 +123,8 @@
     }
     esaving = true; $("pEErr").textContent = t("saving");
     try {
+      await eImgJob;
+      if (eImgBlob) body.img = await uploadEditImage();
       await api("/api/products/update", body, true);
       selOpt[p.id] = [];
       await loadProducts();
@@ -112,5 +138,8 @@
     var b = e.target.closest("[data-edit],[data-esave]");
     if (!b) return;
     if (b.dataset.edit) openEdit(b.dataset.edit); else saveEdit();
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "pEImg") pickEditImage(e.target);
   });
 })();
