@@ -14,11 +14,14 @@
 body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:84px;line-height:1.55}
 button,input,select,textarea{font-family:inherit}
 button{cursor:pointer;border:0}
+:focus-visible{outline:2px solid var(--p3);outline-offset:2px}
+
 .hdr{background:linear-gradient(160deg,var(--p2),var(--p1));color:#fff;padding:16px 16px 22px;border-radius:0 0 26px 26px}
 .wrap{max-width:960px;margin:0 auto}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--gold);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--gold);color:var(--onacc);display:flex;align-items:center;justify-content:center}
+.logo svg{width:24px;height:24px}
 .ctl{display:flex;gap:8px}
 .chip{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:7px 12px;border-radius:999px;font-weight:700;font-size:12.5px}
 .chip.on{background:rgba(16,185,129,.25);color:#a7f3d0}
@@ -26,102 +29,34 @@ button{cursor:pointer;border:0}
 .search{background:var(--card);border-radius:16px;padding:6px 12px;display:flex;gap:8px;margin-top:6px}
 .search input{flex:1;border:0;outline:0;font-size:14px;background:none;color:var(--ink)}
 .gold{background:var(--gold);color:var(--onacc);font-weight:800;border-radius:11px;padding:9px 16px;font-size:13px}
+.gold.s{padding:6px;border-radius:10px;font-size:11px}
+
 main{max-width:960px;margin:0 auto;padding:16px}
 .status{background:var(--card);border:1px solid var(--softln);border-inline-start:4px solid var(--p3);border-radius:14px;padding:10px 14px;font-size:12.5px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
-.cats button{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--mut)}
+
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.cats[hidden]{display:none}
+.cats button{background:var(--card);border:1.5px solid var(--line);color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;text-align:center;line-height:1.25;border-radius:14px;font-weight:700;font-size:12.5px;min-width:0}
 .cats button.on{background:var(--p2);color:#fff;border-color:var(--tx)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.thumb{height:130px;background:linear-gradient(135deg,var(--p2),var(--p3));display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:30px;font-weight:800;cursor:pointer}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.thumb svg{width:52%;height:52%}
-.detail .hero svg{width:34%;height:72%}
-.cats button svg{width:17px;height:17px;vertical-align:-4px;margin-inline-end:5px}
-.cb{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.nm{font-weight:800;font-size:15px;cursor:pointer}
-.ds{font-size:12px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.own{font-size:11.5px;color:var(--mut)}
-.pr{font-weight:800;color:var(--tx);margin-top:auto}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.soft{background:var(--soft);color:var(--tx);border:1px solid var(--softln);border-radius:10px;padding:8px;font-weight:800;font-size:12px}
-.gold.s{padding:8px;border-radius:10px;font-size:12px}
-.empty{grid-column:1/-1;background:var(--card);border:1.5px dashed var(--softln);border-radius:20px;padding:34px 18px;text-align:center}
-.empty h3{color:var(--tx);margin-bottom:6px}
-.empty p{color:var(--mut);font-size:13px;margin-bottom:14px}
-.detail{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
-.detail .hero{height:190px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--p1),var(--p3));display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:48px;margin:12px 0}
-.detail .hero img{width:100%;height:100%;object-fit:cover}
-.back{background:var(--gray);color:var(--ink);padding:8px 14px;border-radius:11px;font-weight:800;font-size:13px}
-.spec{background:var(--gray);border-radius:11px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;margin-top:8px}
-.pay{background:var(--p2);color:#fff;border-radius:13px;padding:12px;font-weight:800;font-size:14px}
-.rep{background:none;color:var(--mut);font-weight:700;font-size:12.5px;width:100%;margin-top:12px;padding:8px;text-decoration:underline}
-.del{background:#fee2e2;color:#991b1b;border-radius:11px;padding:10px;font-weight:800;width:100%;margin-top:10px}
-.nav{direction:rtl;position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 2px calc(10px + env(safe-area-inset-bottom,0px));z-index:50}
-.nav button{background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:var(--mut)}
-.nav button.on{color:var(--tx);font-weight:800}
-.nav span{font-size:18px}
-.modal{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:flex-end;justify-content:center;z-index:100;padding:14px}
-.modal.open{display:flex}
-.mc{background:var(--card);border-radius:22px;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;padding:20px 20px 40px}
-.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.mh h3{color:var(--tx);font-size:17px}
-.x{background:var(--gray);width:30px;height:30px;border-radius:9px;font-size:18px}
-.fg{margin-bottom:11px}
-.fg label{display:block;font-size:12.5px;font-weight:800;color:var(--tx);margin-bottom:4px}
-.fg input,.fg select,.fg textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:13.5px;outline:0}
-.err{color:#b91c1c;font-size:12px;margin-bottom:8px;min-height:16px}
-.full{width:100%;background:var(--p2);color:#fff;padding:11px;border-radius:12px;font-weight:800;font-size:14.5px}
-.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray)}
-.ord{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
-.shipbox{background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12.5px}
-footer{text-align:center;font-size:12px;color:var(--mut);margin-top:26px}
-footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
-:focus-visible{outline:2px solid var(--p3);outline-offset:2px}
-/* شبكة: 3 خانات بكل صف، والصفوف تحت بعض */
-.card{min-width:0;border-radius:14px}
-.thumb{height:auto;aspect-ratio:1/1}
-.thumb svg{width:56%;height:56%}
-.cb{padding:7px 8px 8px;gap:2px}
-.nm{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ds,.own{display:none}
-.pr{font-size:12px}
-.row{grid-template-columns:1fr;margin-top:4px}
-.row .soft{display:none}
-.gold.s{padding:6px;font-size:11px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
-/* أزرار الأقسام: 3 خانات بكل صف، أيقونة فوق والاسم تحتها */
-.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible;padding-bottom:0;margin-bottom:12px}
-.cats button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 4px;white-space:normal;text-align:center;line-height:1.25;border-radius:14px;min-width:0}
-.cats button svg{width:26px;height:26px;margin:0;vertical-align:baseline}
+.cats button svg{width:26px;height:26px}
 @media(min-width:700px){.cats{grid-template-columns:repeat(6,1fr)}}
-/* إظهار الملاحظات الصغيرة داخل النوافذ (الطلبات والسلة) */
-.mc .own{display:block}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{aspect-ratio:1/1;background:linear-gradient(135deg,var(--p2),var(--p3));display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:30px;font-weight:800;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb svg{width:56%;height:56%}
+.cb{padding:7px 8px 8px;display:flex;flex-direction:column;gap:2px;flex:1}
+.nm{font-weight:800;font-size:12px;line-height:1.35;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ds,.own{display:none}
+.pr{font-weight:800;color:var(--tx);font-size:12px;margin-top:auto}
 .stk{font-size:11px;font-weight:700;color:#047857}
 .stk.out{color:#b91c1c}
-/* ملاحظة العمولة داخل نافذة إضافة منتج */
-.comnote{background:var(--soft);border:1px solid var(--softln);border-radius:10px;padding:8px 10px;margin:-4px 0 11px;font-size:12px;line-height:1.7;color:var(--tx)}
-.fg input,.fg select,.fg textarea,.cats button,.x,.back{color:var(--ink)}
-.fg input,.fg select,.fg textarea{background:var(--card)}
-.cats button{color:var(--mut)}
-.cats button.on{color:#fff}
-.logo svg{width:24px;height:24px}
-.prev{display:block;max-width:100%;max-height:180px;border-radius:12px;margin-top:8px}
-.prev[hidden]{display:none}
-.bar{flex-wrap:wrap}
-/* خيارات المنتج */
-.vgrp{margin-top:14px}
-.vgrp b{display:block;font-size:12.5px;color:var(--tx);margin-bottom:6px}
-.vrow{display:flex;flex-wrap:wrap;gap:6px}
-.vopt{background:var(--gray);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px}
-.vopt.on{background:var(--p2);color:#fff;border-color:var(--tx)}
-.vopt:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
-.vnote{font-size:12.5px;color:var(--mut);margin-top:8px}
-.dis{opacity:.5}
-.vst{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray);font-size:13px}
-.fg .vst input{width:84px;padding:6px 8px}
-.cats[hidden]{display:none}
-/* صفحة الأزياء والتصنيفات الفرعية */
+.row{display:grid;grid-template-columns:1fr;gap:6px;margin-top:4px}
+.row .soft{display:none}
+.soft{background:var(--soft);color:var(--tx);border:1px solid var(--softln);border-radius:10px;padding:8px;font-weight:800;font-size:12px}
+
 .grid.sub{grid-template-columns:repeat(2,1fr);gap:12px}
 @media(min-width:700px){.grid.sub{grid-template-columns:repeat(4,1fr)}}
 .fbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-bottom:2px}
@@ -135,6 +70,60 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 .scard .sn{font-weight:800;font-size:14px}
 .scard .sc{font-size:11px;opacity:.8}
 .snone{grid-column:1/-1;background:var(--soft);color:var(--tx);border:1px dashed var(--softln);border-radius:12px;padding:10px;font-weight:800;font-size:13px}
+
+.empty{grid-column:1/-1;background:var(--card);border:1.5px dashed var(--softln);border-radius:20px;padding:34px 18px;text-align:center}
+.empty h3{color:var(--tx);margin-bottom:6px}
+.empty p{color:var(--mut);font-size:13px;margin-bottom:14px}
+
+.detail{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.detail .hero{height:190px;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,var(--p1),var(--p3));display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:48px;margin:12px 0}
+.detail .hero img{width:100%;height:100%;object-fit:cover}
+.detail .hero svg{width:34%;height:72%}
+.detail .row{grid-template-columns:1fr 1fr}
+.detail .row .soft{display:block}
+.back{background:var(--gray);color:var(--ink);padding:8px 14px;border-radius:11px;font-weight:800;font-size:13px}
+.spec{background:var(--gray);border-radius:11px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;margin-top:8px}
+.pay{background:var(--p2);color:#fff;border-radius:13px;padding:12px;font-weight:800;font-size:14px}
+.rep{background:none;color:var(--mut);font-weight:700;font-size:12.5px;width:100%;margin-top:12px;padding:8px;text-decoration:underline}
+.del{background:#fee2e2;color:#991b1b;border-radius:11px;padding:10px;font-weight:800;width:100%;margin-top:10px}
+
+.vgrp{margin-top:14px}
+.vgrp b{display:block;font-size:12.5px;color:var(--tx);margin-bottom:6px}
+.vrow{display:flex;flex-wrap:wrap;gap:6px}
+.vopt{background:var(--gray);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 12px;font-weight:800;font-size:13px}
+.vopt.on{background:var(--p2);color:#fff;border-color:var(--tx)}
+.vopt:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.vnote{font-size:12.5px;color:var(--mut);margin-top:8px}
+.dis{opacity:.5}
+.vst{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray);font-size:13px}
+.fg .vst input{width:84px;padding:6px 8px}
+
+.nav{direction:rtl;position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 2px calc(10px + env(safe-area-inset-bottom,0px));z-index:50}
+.nav button{position:relative;background:none;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:var(--mut)}
+.nav button.on{color:var(--tx);font-weight:800}
+.nav span{font-size:18px}
+.bdg{position:absolute;top:-4px;left:calc(50% + 4px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;line-height:1}
+
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.65);display:none;align-items:flex-end;justify-content:center;z-index:100;padding:14px}
+.modal.open{display:flex}
+.mc{background:var(--card);border-radius:22px;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;padding:20px 20px 40px}
+.mc .own{display:block}
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.mh h3{color:var(--tx);font-size:17px}
+.x{background:var(--gray);color:var(--ink);width:30px;height:30px;border-radius:9px;font-size:18px}
+.fg{margin-bottom:11px}
+.fg label{display:block;font-size:12.5px;font-weight:800;color:var(--tx);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:13.5px;outline:0}
+.comnote{background:var(--soft);border:1px solid var(--softln);border-radius:10px;padding:8px 10px;margin:-4px 0 11px;font-size:12px;line-height:1.7;color:var(--tx)}
+.prev{display:block;max-width:100%;max-height:180px;border-radius:12px;margin-top:8px}
+.prev[hidden]{display:none}
+.err{color:#b91c1c;font-size:12px;margin-bottom:8px;min-height:16px}
+.full{width:100%;background:var(--p2);color:#fff;padding:11px;border-radius:12px;font-weight:800;font-size:14.5px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray)}
+.ord{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.shipbox{background:var(--soft);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12.5px}
+footer{text-align:center;font-size:12px;color:var(--mut);margin-top:26px}
+footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 </style>
 </head>
 <body>
@@ -143,7 +132,7 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
     <div class="ctl">
       <button id="themeBtn" class="chip" data-act="theme" aria-label="dark mode">🌙</button>
       <button id="authBtn" class="chip" data-act="connect"></button>
-      <select id="lang" class="chip"><option value="ar">العربية</option><option value="en">English</option></select>
+      <select id="lang" class="chip" aria-label="language"><option value="ar">العربية</option><option value="en">English</option></select>
     </div>
     <div class="brand">PiPrime <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg></div></div>
   </div>
@@ -151,7 +140,7 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 </div></header>
 
 <main>
-  <div class="status"><span id="status"></span><button class="gold s" data-act="add" id="addBtn"></button></div>
+  <div class="status"><span id="status"></span><button class="gold s" data-act="add" id="addBtn" hidden></button></div>
   <section id="home">
     <div class="cats" id="cats"></div>
     <div class="grid" id="grid"></div>
@@ -174,20 +163,17 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 
 <script>
 "use strict";
-/* ============ Config ============ */
 const API = "https://piprime-api.alhwryh311.workers.dev";
-const SANDBOX = true;               // غيّرها إلى false عند الانتقال إلى Mainnet
-// صاحب المتجر (البائع الوحيد). لازم تطابق ALLOWED_SELLERS في worker.txt
+const SANDBOX = true;
 const OWNERS = ["ha173h", "wdf342"];
 const CART_KEY = "piprime_cart_v2", LANG_KEY = "piprime_lang_v1", SHIP_KEY = "piprime_ship_v1";
 const CATS = ["fashion","sports","beauty","auto","gaming","electronics","home","stores","services"];
-/* عمولة المنصة: لازم تطابق worker.js (للعرض فقط، الخصم الفعلي يتم بالخادم) */
+const SUBCATS = ["men_clothes","women_clothes","men_shoes","women_shoes","men_watches","women_watches","bags","jackets"];
+const PHOTO_BASE = "https://hmzhalhwry223-lab.github.io/";
+const SUB_PHOTO = Object.fromEntries(SUBCATS.map(k => [k, PHOTO_BASE + "sc_" + k + ".jpg"]));
 const COMMISSION_RATE = 0.03, COMMISSION_MIN = 0.01;
 const commissionOf = a => Number(Math.min(Math.max(a * COMMISSION_RATE, COMMISSION_MIN), a * 0.5).toFixed(7));
 
-/* ============ Category art ============ */
-// لاستبدال الأيقونة بصورة حقيقية لقسم: ضع رابط https هنا، مثل: fashion: "https://.../fashion.jpg"
-const CAT_PHOTO = {};
 const CATSVG = {
  fashion:'<path d="M17 8 6 14l4 8 5-2v22h18V20l5 2 4-8-11-6c-1 3-4 5-7 5s-6-2-7-5z"/>',
  sports:'<path d="M7 20v8M12 15v18M36 15v18M41 20v8M12 24h24"/>',
@@ -200,10 +186,18 @@ const CATSVG = {
  services:'<path d="M31 7a8 8 0 0 0-8 11L7 34a4 4 0 0 0 7 7l16-16a8 8 0 0 0 11-8l-6 5-5-1-1-5z"/>'
 };
 const CATBG = {fashion:["#be123c","#7f1d1d"],sports:["#047857","#1e3a8a"],beauty:["#db2777","#9f1239"],auto:["#334155","#0f172a"],gaming:["#1d4ed8","#0f172a"],electronics:["#0e7490","#134e4a"],home:["#92400e","#451a03"],stores:["#0f766e","#064e3b"],services:["#0369a1","#0c4a6e"]};
-const icon = c => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CATSVG[c] || ""}</svg>`;
-const bg = c => { const g = CATBG[c] || ["#065f46","#047857"]; return ` style="background:linear-gradient(135deg,${g[0]},${g[1]})"`; };
+const SUBSVG = {
+ men_clothes:'<path d="M17 8 6 14l4 8 5-2v22h18V20l5 2 4-8-11-6"/><path d="M17 8l7 8 7-8M24 16v26"/>',
+ women_clothes:'<path d="M20 5l4 6 4-6M20 5l-2 15-9 22h30l-9-22-2-15"/><path d="M18 20h12"/>',
+ men_shoes:'<path d="M5 14h8c0 6 4 9 10 10l11 3c6 1 9 3 9 7v2H5z"/><path d="M5 38h38M17 24l3 4M23 26l3 4"/>',
+ women_shoes:'<path d="M8 10v24c0 2 1 3 3 3h9l9-9c8 0 13 3 13 9v1"/><path d="M8 10c4 0 7 2 10 6 3 5 7 8 11 9"/><path d="M38 38l1 4"/>',
+ men_watches:'<circle cx="24" cy="24" r="9"/><path d="M24 19v5l3 3M19 15l1-9h8l1 9M19 33l1 9h8l1-9"/>',
+ women_watches:'<circle cx="24" cy="26" r="7"/><path d="M24 22v4l2 2M20 20l1-12h6l1 12M20 32l1 10h6l1-10"/><path d="M24 2l2.5 3L24 8l-2.5-3z"/>',
+ bags:'<path d="M8 18h32l3 22H5z"/><path d="M17 18v-4a7 7 0 0 1 14 0v4M17 26v2M31 26v2"/>',
+ jackets:'<path d="M17 7 7 14v27h8V23M31 7l10 7v27h-8V23"/><path d="M17 7l7 10 7-10M24 17v24M15 23v18M33 23v18"/>'
+};
+const SUBBG = {men_clothes:["#1e3a5f","#0b1220"],women_clothes:["#9d174d","#3b0764"],men_shoes:["#78350f","#1c1917"],women_shoes:["#be185d","#4c1d95"],men_watches:["#334155","#020617"],women_watches:["#b45309","#4a1d06"],bags:["#7c2d12","#1c1917"],jackets:["#14532d","#052e16"]};
 
-/* ============ Texts ============ */
 const TX = {
 ar:{dir:"rtl",connect:"ربط حساب Pi",search:"بحث",ph:"ابحث عن منتج أو خدمة...",all:"الكل",mine:"منتجاتي",
  fashion:"ملابس",sports:"أدوات رياضية",beauty:"تجميل النساء",auto:"إكسسوارات سيارات",gaming:"قيمنغ",electronics:"إلكترونيات",home:"منزل وقهوة",stores:"المتاجر",services:"خدمات",
@@ -216,8 +210,30 @@ ar:{dir:"rtl",connect:"ربط حساب Pi",search:"بحث",ph:"ابحث عن م�
  cartEmpty:"السلة فارغة.",oneSeller:"السلة تقبل منتجات من تاجر واحد فقط. أتمم الدفع أو أفرغ السلة أولاً.",
  inCart:"✓ أُضيف للسلة",total:"المجموع",myItems:"منتجاتي",privacy:"سياسة الخصوصية",tos:"شروط الاستخدام",
  netNote:"PiPrime • Pi Testnet",ready:"جاهز",paid:"✓ اكتملت الدفعة",cancelled:"أُلغيت الدفعة",pendingDone:"✓ اكتملت الدفعة المعلّقة",pendingCancel:"أُلغيت الدفعة المعلّقة",
- fill:"أكمل الحقول المطلوبة وسعراً أكبر من صفر.",saving:"جارٍ النشر...",orders:"طلباتي",noOrders:"لا توجد طلبات بعد.",st_paid:"مدفوع",st_shipped:"تم الشحن",st_received:"تم الاستلام",markShipped:"تم الشحن",markReceived:"تأكيد الاستلام",asBuyer:"شراء",asSeller:"بيع",report:"🚩 إبلاغ عن هذا المنتج",repT:"إبلاغ عن منتج",repWhy:"سبب البلاغ",repNote:"تفاصيل إضافية (اختياري)",repSend:"إرسال البلاغ",repDone:"✓ وصلنا بلاغك وسنراجعه. شكراً لك.",r_prohibited:"منتج ممنوع (أسلحة، مخدرات...)",r_fake:"مقلّد أو مزيّف",r_scam:"احتيال أو نصب",r_adult:"محتوى للبالغين",r_other:"سبب آخر",repOwn:"لا يمكنك الإبلاغ عن منتجك.",
- shipT:"عنوان التوصيل",sName:"الاسم الكامل *",sPhone:"رقم الهاتف *",sCity:"المدينة *",sAddr:"العنوان التفصيلي *",sNote:"ملاحظات للتاجر (اختياري)",sGo:"متابعة إلى الدفع",sNeed:"أكمل الاسم والهاتف والمدينة والعنوان.",sTo:"التوصيل إلى",payOk:"✓ تم تحويل المبلغ للتاجر",payFail:"تعذّر التحويل، سيُعاد تلقائياً",payWait:"بانتظار التحويل للتاجر"},
+ fill:"أكمل الحقول المطلوبة وسعراً أكبر من صفر.",saving:"جارٍ النشر...",orders:"طلباتي",noOrders:"لا توجد طلبات بعد.",
+ st_paid:"مدفوع",st_shipped:"تم الشحن",st_received:"تم الاستلام",markShipped:"تم الشحن",markReceived:"تأكيد الاستلام",asBuyer:"شراء",asSeller:"بيع",
+ report:"🚩 إبلاغ عن هذا المنتج",repT:"إبلاغ عن منتج",repWhy:"سبب البلاغ",repNote:"تفاصيل إضافية (اختياري)",repSend:"إرسال البلاغ",repDone:"✓ وصلنا بلاغك وسنراجعه. شكراً لك.",
+ r_prohibited:"منتج ممنوع (أسلحة، مخدرات...)",r_fake:"مقلّد أو مزيّف",r_scam:"احتيال أو نصب",r_adult:"محتوى للبالغين",r_other:"سبب آخر",repOwn:"لا يمكنك الإبلاغ عن منتجك.",
+ shipT:"عنوان التوصيل",sName:"الاسم الكامل *",sPhone:"رقم الهاتف *",sCity:"المدينة *",sAddr:"العنوان التفصيلي *",sNote:"ملاحظات للتاجر (اختياري)",sGo:"متابعة إلى الدفع",
+ sNeed:"أكمل الاسم والهاتف والمدينة والعنوان.",sTo:"التوصيل إلى",payOk:"✓ تم تحويل المبلغ للتاجر",payFail:"تعذّر التحويل، سيُعاد تلقائياً",payWait:"بانتظار التحويل للتاجر",
+ dispute:"⚠️ في مشكلة بالطلب",disputed:"الطلب قيد المراجعة والمبلغ معلّق",
+ autoB:"سيُحوَّل المبلغ للتاجر تلقائياً بعد {n} يوم إن لم تؤكد الاستلام",autoS:"سيُحوَّل لك المبلغ تلقائياً بعد {n} يوم إن لم يُفتح نزاع",
+ d_not_received:"لم أستلم الطلب",d_not_as_described:"الطلب مختلف عن الوصف",d_other:"سبب آخر",
+ dNotice:"سيتم تعليق تحويل المبلغ للتاجر لحين مراجعة المشكلة.",dSend:"إرسال",dDone:"✓ وصلنا بلاغك وعلّقنا تحويل المبلغ. سنتواصل معك.",
+ st_cancelled:"ملغي (تم الاسترداد)",st_refunding:"ملغي (جارٍ الاسترداد)",st_refundWait:"ملغي (الاسترداد قيد المعالجة، سيُعاد تلقائياً)",
+ dueB:"إذا ما شحن التاجر خلال {n} يوم يُسترد لك المبلغ تلقائياً",dueS:"اشحن الطلب خلال {n} يوم وإلا يُسترد المبلغ للمشتري",
+ stock:"متوفر",soldOut:"نفدت الكمية",qty:"الكمية المتوفرة *",
+ trT:"بيانات الشحن",trCarrier:"شركة الشحن *",trNum:"رقم التتبع *",trGo:"تأكيد الشحن",trNeed:"اكتب شركة الشحن ورقم التتبع (4 خانات على الأقل).",trShow:"الشحن",
+ comNote:"عمولة المنصة 3% (بحد أدنى 0.01، ولا تتجاوز نصف قيمة الطلب) تُخصم من المبلغ عند تحويله لك. المشتري لا يدفع شيئاً زيادة.",comFee:"العمولة",comGet:"ستستلم",
+ imgBad:"تعذّرت قراءة الصورة، اختر صورة أخرى.",
+ varT:"خيارات المنتج (مقاسات، ألوان...)",vNone:"بدون خيارات",vClothes:"ملابس: مقاسات وألوان",vShoes:"أحذية: أرقام وألوان",vKids:"ملابس أطفال: عمر أو مقاس",vCustom:"خيارات مخصصة",
+ vSize:"المقاس",vShoe:"رقم الحذاء",vAge:"العمر (بالسنوات)",vColor:"اللون",vLabel:"اسم الخيار الأول",vValues:"قيم الخيار الأول (افصل بينها بفاصلة)",
+ vLabel2:"اسم الخيار الثاني (اختياري)",vValues2:"قيم الخيار الثاني (افصل بينها بفاصلة)",vPh2:"مثال: أسود، أبيض، أزرق",
+ vStockT:"الكمية لكل تركيبة",vTotal:"المجموع",vNeed:"أضف خيارات صحيحة وكمية واحدة على الأقل.",vTooMany:"التركيبات كثيرة، قلّل القيم (الحد 200 تركيبة، و20 قيمة لكل خيار).",
+ pickOpts:"اختر كل الخيارات أولاً",chooseBtn:"اختر الخيارات",vOut:"غير متوفر",vAvail:"المتوفر",optsT:"الخيارات",
+ fashionT:"الأزياء والملابس",sc_men_clothes:"ملابس رجالية",sc_women_clothes:"ملابس نسائية",sc_men_shoes:"أحذية رجالية",sc_women_shoes:"أحذية نسائية",
+ sc_men_watches:"ساعات رجالية",sc_women_watches:"ساعات نسائية",sc_bags:"حقائب وإكسسوارات",sc_jackets:"جاكيتات ومعاطف",
+ sc_none:"بدون تصنيف فرعي",subLabel:"التصنيف الفرعي *",subShort:"التصنيف الفرعي",subNeed:"اختر التصنيف الفرعي."},
 en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or services...",all:"All",mine:"My products",
  fashion:"Fashion",sports:"Sports",beauty:"Women's beauty",auto:"Auto accessories",gaming:"Gaming",electronics:"Electronics",home:"Home & coffee",stores:"Stores",services:"Services",
  add:"+ Add product",home_:"Home",cart:"Cart",acc:"Account",open:"Open",addCart:"+ Cart",addCartFull:"Add to cart",payPi:"Pay with Pi",
@@ -229,33 +245,36 @@ en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or servic
  cartEmpty:"Your cart is empty.",oneSeller:"A cart can hold items from one seller only. Pay or empty the cart first.",
  inCart:"✓ Added to cart",total:"Total",myItems:"My products",privacy:"Privacy Policy",tos:"Terms of Service",
  netNote:"PiPrime • Pi Testnet",ready:"Ready",paid:"✓ Payment completed",cancelled:"Payment cancelled",pendingDone:"✓ Pending payment completed",pendingCancel:"Pending payment cancelled",
- fill:"Fill the required fields and set a price above zero.",saving:"Publishing...",orders:"Orders",noOrders:"No orders yet.",st_paid:"Paid",st_shipped:"Shipped",st_received:"Received",markShipped:"Mark as shipped",markReceived:"Confirm received",asBuyer:"Purchase",asSeller:"Sale",report:"🚩 Report this product",repT:"Report product",repWhy:"Reason",repNote:"Extra details (optional)",repSend:"Send report",repDone:"✓ Report received. We will review it. Thank you.",r_prohibited:"Prohibited item (weapons, drugs...)",r_fake:"Counterfeit or fake",r_scam:"Scam or fraud",r_adult:"Adult content",r_other:"Other",repOwn:"You cannot report your own product.",
- shipT:"Delivery address",sName:"Full name *",sPhone:"Phone number *",sCity:"City *",sAddr:"Street address *",sNote:"Note to seller (optional)",sGo:"Continue to payment",sNeed:"Fill in name, phone, city and address.",sTo:"Deliver to",payOk:"✓ Payout sent to seller",payFail:"Payout failed, will retry",payWait:"Payout pending"}
+ fill:"Fill the required fields and set a price above zero.",saving:"Publishing...",orders:"Orders",noOrders:"No orders yet.",
+ st_paid:"Paid",st_shipped:"Shipped",st_received:"Received",markShipped:"Mark as shipped",markReceived:"Confirm received",asBuyer:"Purchase",asSeller:"Sale",
+ report:"🚩 Report this product",repT:"Report product",repWhy:"Reason",repNote:"Extra details (optional)",repSend:"Send report",repDone:"✓ Report received. We will review it. Thank you.",
+ r_prohibited:"Prohibited item (weapons, drugs...)",r_fake:"Counterfeit or fake",r_scam:"Scam or fraud",r_adult:"Adult content",r_other:"Other",repOwn:"You cannot report your own product.",
+ shipT:"Delivery address",sName:"Full name *",sPhone:"Phone number *",sCity:"City *",sAddr:"Street address *",sNote:"Note to seller (optional)",sGo:"Continue to payment",
+ sNeed:"Fill in name, phone, city and address.",sTo:"Deliver to",payOk:"✓ Payout sent to seller",payFail:"Payout failed, will retry",payWait:"Payout pending",
+ dispute:"⚠️ Problem with this order",disputed:"Order under review, payment on hold",
+ autoB:"Payment goes to the seller automatically in {n} day(s) unless you confirm receipt",autoS:"You will be paid automatically in {n} day(s) unless a dispute is opened",
+ d_not_received:"I did not receive it",d_not_as_described:"Not as described",d_other:"Other",
+ dNotice:"Payment to the seller will be held until we review the problem.",dSend:"Send",dDone:"✓ Report received and payment put on hold. We will contact you.",
+ st_cancelled:"Cancelled (refunded)",st_refunding:"Cancelled (refund in progress)",st_refundWait:"Cancelled (refund pending, will retry automatically)",
+ dueB:"If the seller does not ship within {n} day(s), you are refunded automatically",dueS:"Ship within {n} day(s) or the buyer is refunded",
+ stock:"In stock",soldOut:"Sold out",qty:"Available quantity *",
+ trT:"Shipping details",trCarrier:"Carrier *",trNum:"Tracking number *",trGo:"Confirm shipped",trNeed:"Enter the carrier and a tracking number (4+ characters).",trShow:"Shipping",
+ comNote:"Platform commission is 3% (minimum 0.01, never more than half the order), deducted from the amount paid to you. The buyer pays nothing extra.",comFee:"Commission",comGet:"You receive",
+ imgBad:"Could not read this image, choose another one.",
+ varT:"Product options (sizes, colors...)",vNone:"No options",vClothes:"Clothing: sizes and colors",vShoes:"Shoes: sizes and colors",vKids:"Kids clothing: age or size",vCustom:"Custom options",
+ vSize:"Size",vShoe:"Shoe size",vAge:"Age (years)",vColor:"Color",vLabel:"First option name",vValues:"First option values (comma separated)",
+ vLabel2:"Second option name (optional)",vValues2:"Second option values (comma separated)",vPh2:"e.g. Black, White, Blue",
+ vStockT:"Quantity per combination",vTotal:"Total",vNeed:"Add valid options and at least one item in stock.",vTooMany:"Too many combinations (max 200 combinations, 20 values per option).",
+ pickOpts:"Choose all options first",chooseBtn:"Choose options",vOut:"Unavailable",vAvail:"In stock",optsT:"Options",
+ fashionT:"Fashion & Clothing",sc_men_clothes:"Men's clothing",sc_women_clothes:"Women's clothing",sc_men_shoes:"Men's shoes",sc_women_shoes:"Women's shoes",
+ sc_men_watches:"Men's watches",sc_women_watches:"Women's watches",sc_bags:"Bags & accessories",sc_jackets:"Jackets & coats",
+ sc_none:"No subcategory",subLabel:"Subcategory *",subShort:"Subcategory",subNeed:"Choose a subcategory."}
 };
 
-Object.assign(TX.ar, {dispute:"⚠️ في مشكلة بالطلب",disputed:"الطلب قيد المراجعة والمبلغ معلّق",autoB:"سيُحوَّل المبلغ للتاجر تلقائياً بعد {n} يوم إن لم تؤكد الاستلام",autoS:"سيُحوَّل لك المبلغ تلقائياً بعد {n} يوم إن لم يُفتح نزاع",d_not_received:"لم أستلم الطلب",d_not_as_described:"الطلب مختلف عن الوصف",d_other:"سبب آخر",dNotice:"سيتم تعليق تحويل المبلغ للتاجر لحين مراجعة المشكلة.",dSend:"إرسال",dDone:"✓ وصلنا بلاغك وعلّقنا تحويل المبلغ. سنتواصل معك."});
-Object.assign(TX.en, {dispute:"⚠️ Problem with this order",disputed:"Order under review, payment on hold",autoB:"Payment goes to the seller automatically in {n} day(s) unless you confirm receipt",autoS:"You will be paid automatically in {n} day(s) unless a dispute is opened",d_not_received:"I did not receive it",d_not_as_described:"Not as described",d_other:"Other",dNotice:"Payment to the seller will be held until we review the problem.",dSend:"Send",dDone:"✓ Report received and payment put on hold. We will contact you."});
-Object.assign(TX.ar, {st_cancelled:"ملغي (تم الاسترداد)",st_refunding:"ملغي (جارٍ الاسترداد)",st_refundWait:"ملغي (الاسترداد قيد المعالجة، سيُعاد تلقائياً)",dueB:"إذا ما شحن التاجر خلال {n} يوم يُسترد لك المبلغ تلقائياً",dueS:"اشحن الطلب خلال {n} يوم وإلا يُسترد المبلغ للمشتري"});
-Object.assign(TX.en, {st_cancelled:"Cancelled (refunded)",st_refunding:"Cancelled (refund in progress)",st_refundWait:"Cancelled (refund pending, will retry automatically)",dueB:"If the seller does not ship within {n} day(s), you are refunded automatically",dueS:"Ship within {n} day(s) or the buyer is refunded"});
-Object.assign(TX.ar, {stock:"متوفر",soldOut:"نفدت الكمية",qty:"الكمية المتوفرة *"});
-Object.assign(TX.en, {stock:"In stock",soldOut:"Sold out",qty:"Available quantity *"});
-Object.assign(TX.ar, {trT:"بيانات الشحن",trCarrier:"شركة الشحن *",trNum:"رقم التتبع *",trGo:"تأكيد الشحن",trNeed:"اكتب شركة الشحن ورقم التتبع (4 خانات على الأقل).",trShow:"الشحن"});
-Object.assign(TX.en, {trT:"Shipping details",trCarrier:"Carrier *",trNum:"Tracking number *",trGo:"Confirm shipped",trNeed:"Enter the carrier and a tracking number (4+ characters).",trShow:"Shipping"});
-Object.assign(TX.ar, {comNote:"عمولة المنصة 3% (بحد أدنى 0.01، ولا تتجاوز نصف قيمة الطلب) تُخصم من المبلغ عند تحويله لك. المشتري لا يدفع شيئاً زيادة.",comFee:"العمولة",comGet:"ستستلم"});
-Object.assign(TX.en, {comNote:"Platform commission is 3% (minimum 0.01, never more than half the order), deducted from the amount paid to you. The buyer pays nothing extra.",comFee:"Commission",comGet:"You receive"});
-
-Object.assign(TX.ar, {imgBad:"تعذّرت قراءة الصورة، اختر صورة أخرى."});
-Object.assign(TX.en, {imgBad:"Could not read this image, choose another one."});
-Object.assign(TX.ar, {varT:"خيارات المنتج (مقاسات، ألوان...)",vNone:"بدون خيارات",vClothes:"ملابس: مقاسات وألوان",vShoes:"أحذية: أرقام وألوان",vKids:"ملابس أطفال: عمر أو مقاس",vCustom:"خيارات مخصصة",vSize:"المقاس",vShoe:"رقم الحذاء",vAge:"العمر (بالسنوات)",vColor:"اللون",vLabel:"اسم الخيار الأول",vValues:"قيم الخيار الأول (افصل بينها بفاصلة)",vLabel2:"اسم الخيار الثاني (اختياري)",vValues2:"قيم الخيار الثاني (افصل بينها بفاصلة)",vPh2:"مثال: أسود، أبيض، أزرق",vStockT:"الكمية لكل تركيبة",vTotal:"المجموع",vNeed:"أضف خيارات صحيحة وكمية واحدة على الأقل.",vTooMany:"التركيبات كثيرة، قلّل القيم (الحد 200 تركيبة، و20 قيمة لكل خيار).",pickOpts:"اختر كل الخيارات أولاً",chooseBtn:"اختر الخيارات",vOut:"غير متوفر",vAvail:"المتوفر",optsT:"الخيارات"});
-Object.assign(TX.ar, {fashionT:"الأزياء والملابس",sc_men_clothes:"ملابس رجالية",sc_women_clothes:"ملابس نسائية",sc_men_shoes:"أحذية رجالية",sc_women_shoes:"أحذية نسائية",sc_men_watches:"ساعات رجالية",sc_women_watches:"ساعات نسائية",sc_bags:"حقائب وإكسسوارات",sc_jackets:"جاكيتات ومعاطف",sc_none:"بدون تصنيف فرعي",subLabel:"التصنيف الفرعي *",subShort:"التصنيف الفرعي",subNeed:"اختر التصنيف الفرعي."});
-Object.assign(TX.en, {fashionT:"Fashion & Clothing",sc_men_clothes:"Men's clothing",sc_women_clothes:"Women's clothing",sc_men_shoes:"Men's shoes",sc_women_shoes:"Women's shoes",sc_men_watches:"Men's watches",sc_women_watches:"Women's watches",sc_bags:"Bags & accessories",sc_jackets:"Jackets & coats",sc_none:"No subcategory",subLabel:"Subcategory *",subShort:"Subcategory",subNeed:"Choose a subcategory."});
-Object.assign(TX.en, {varT:"Product options (sizes, colors...)",vNone:"No options",vClothes:"Clothing: sizes and colors",vShoes:"Shoes: sizes and colors",vKids:"Kids clothing: age or size",vCustom:"Custom options",vSize:"Size",vShoe:"Shoe size",vAge:"Age (years)",vColor:"Color",vLabel:"First option name",vValues:"First option values (comma separated)",vLabel2:"Second option name (optional)",vValues2:"Second option values (comma separated)",vPh2:"e.g. Black, White, Blue",vStockT:"Quantity per combination",vTotal:"Total",vNeed:"Add valid options and at least one item in stock.",vTooMany:"Too many combinations (max 200 combinations, 20 values per option).",pickOpts:"Choose all options first",chooseBtn:"Choose options",vOut:"Unavailable",vAvail:"In stock",optsT:"Options"});
-
-/* ============ State ============ */
 let lang = localStorage.getItem(LANG_KEY) || "ar";
 if (!TX[lang]) lang = "ar";
 let user = null, token = "", products = [], loaded = false;
-let cat = "all", openId = null, cart = [];
+let cat = "all", sub = "", openId = null, cart = [];
 try { cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]"); } catch (e) { cart = []; }
 
 const $ = id => document.getElementById(id);
@@ -269,8 +288,12 @@ const isMine = p => me() && String(p.owner).toLowerCase() === me().toLowerCase()
 const setStatus = m => { $("status").textContent = m; };
 const catLabel = c => t(c) || c;
 const saveCart = () => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) {} };
+const icon = c => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CATSVG[c] || ""}</svg>`;
+const bg = c => { const g = CATBG[c] || ["#065f46","#047857"]; return ` style="background:linear-gradient(135deg,${g[0]},${g[1]})"`; };
+const subIcon = k => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SUBSVG[k] || ""}</svg>`;
+const subBg = k => { const g = SUBBG[k] || ["#065f46","#047857"]; return ` style="background:linear-gradient(145deg,${g[0]},${g[1]})"`; };
+const subLabel = k => k === "_none" ? t("sc_none") : t("sc_" + k);
 
-/* ============ API ============ */
 async function api(path, body, auth) {
   const headers = { "Content-Type": "application/json" };
   if (auth && token) headers.Authorization = "Bearer " + token;
@@ -279,6 +302,7 @@ async function api(path, body, auth) {
   if (!r.ok || (d && d.ok === false)) throw new Error((d && d.error) || "HTTP " + r.status);
   return d;
 }
+
 async function loadProducts() {
   try {
     const d = await api("/api/products");
@@ -292,7 +316,6 @@ async function loadProducts() {
   loaded = true; render();
 }
 
-/* ============ Pi auth & payments ============ */
 const hasPi = () => typeof window.Pi !== "undefined";
 if (hasPi()) { try { Pi.init({ version: "2.0", sandbox: SANDBOX }); } catch (e) {} }
 
@@ -308,9 +331,13 @@ async function flushIncomplete() {
     } catch (e) { setStatus("Pending payment error: " + e.message); }
   }
 }
+
+let connecting = false;
 async function connect() {
   if (user) return true;
+  if (connecting) return false;
   if (!hasPi()) { modal(t("connect"), `<p>${esc(t("needPi"))}</p>`); return false; }
+  connecting = true;
   $("authBtn").textContent = "...";
   try {
     const a = await Pi.authenticate(["username", "payments", "wallet_address"], onIncomplete);
@@ -319,13 +346,17 @@ async function connect() {
     $("authBtn").classList.add("on");
     $("authBtn").textContent = "✓ @" + user.username;
     render();
+    refreshBadge();
     return true;
   } catch (e) {
     setStatus("AUTH: " + (e && e.message ? e.message : "failed"));
     $("authBtn").textContent = t("connect");
     return false;
+  } finally {
+    connecting = false;
   }
 }
+
 async function pay(amount, memo, metadata) {
   if (!(await connect())) return;
   const n = Number(amount);
@@ -335,12 +366,17 @@ async function pay(amount, memo, metadata) {
     await Pi.createPayment(
       { amount: n, memo, metadata: Object.assign({}, metadata, { buyer: user.username }) },
       {
-        onReadyForServerApproval: async id => { try { await api("/api/pi/approve", { paymentId: id }, true); } catch (e) { setStatus("Approve error: " + e.message); } },
+        onReadyForServerApproval: async id => {
+          try { await api("/api/pi/approve", { paymentId: id }, true); }
+          catch (e) { setStatus("Approve error: " + e.message); }
+        },
         onReadyForServerCompletion: async (id, txid) => {
           try {
             await api("/api/pi/complete", { paymentId: id, txid }, true);
             setStatus(t("paid") + " " + txid);
             if (metadata.itemIds) { cart = cart.filter(i => !metadata.itemIds.includes(i.id)); saveCart(); renderCartLabel(); }
+            await loadProducts();
+            refreshBadge();
           } catch (e) { setStatus("Complete error: " + e.message); }
         },
         onCancel: () => setStatus(t("cancelled")),
@@ -350,7 +386,6 @@ async function pay(amount, memo, metadata) {
   } catch (e) { setStatus("Error: " + (e && e.message ? e.message : e)); }
 }
 
-/* ============ Delivery address (يُطلب قبل كل دفعة) ============ */
 let shipCb = null;
 const loadShip = () => { try { return JSON.parse(localStorage.getItem(SHIP_KEY) || "{}"); } catch (e) { return {}; } };
 async function askShip(cb) {
@@ -374,11 +409,24 @@ function shipGo() {
   if (shipCb) shipCb(ship);
 }
 
-/* ============ Rendering ============ */
 function visual(p) {
-  const src = p.img || httpsUrl(CAT_PHOTO[p.cat]);
-  return src ? `<img src="${esc(src)}" alt="${esc(p.title)}" loading="lazy" decoding="async" data-img data-c="${esc(p.cat)}">` : icon(p.cat);
+  return p.img ? `<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" decoding="async" data-img data-c="${esc(p.cat)}">` : icon(p.cat);
 }
+function fashionBar() {
+  return `<div class="fbar"><button class="back" data-act="fashionBack">${esc(t("back"))}</button><h2>${esc(sub ? subLabel(sub) : t("fashionT"))}</h2></div>`;
+}
+function fashionCards() {
+  const fp = products.filter(p => p.cat === "fashion");
+  const none = fp.filter(p => !SUBCATS.includes(p.sub)).length;
+  return SUBCATS.map(k => {
+    const n = fp.filter(p => p.sub === k).length, ph = httpsUrl(SUB_PHOTO[k]);
+    return `<button class="scard${ph ? " ph" : ""}" data-sub="${k}"${subBg(k)}>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async" data-img data-s="${k}">` : subIcon(k)}<span class="sn">${esc(t("sc_" + k))}</span><span class="sc">${n} ${esc(t("count"))}</span></button>`;
+  }).join("") + (none ? `<button class="snone" data-sub="_none">${esc(t("sc_none"))} (${none})</button>` : "");
+}
+function toggleSub() {
+  const w = $("pSubWrap"), c = $("pCat"); if (w && c) w.hidden = c.value !== "fashion";
+}
+
 function render() {
   const q = $("q").value.trim().toLowerCase();
   const list = products.filter(p => {
@@ -409,10 +457,40 @@ function render() {
   $("grid").innerHTML = !loaded ? "" : inFashion ? fashionBar() + (landing ? fashionCards() : prodHtml) : prodHtml;
   if (openId) showDetail(openId, true);
 }
+
+const cleanV = (s, n) => String(s ?? "").replace(/[\u0000-\u001f<>|"\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+const selOpt = {};
+let vType = "none", varStock = {};
+const comboOf = p => { const s = selOpt[p.id] || []; return p.variants && s.length === p.variants.groups.length && p.variants.groups.every((g, i) => s[i]) ? s.join("|") : ""; };
+const comboStock = (p, k) => Number((p.variants.stock || {})[k]) || 0;
+function valAvail(p, gi, val) {
+  const s = (selOpt[p.id] || []).slice(); s[gi] = val;
+  return Object.entries(p.variants.stock).some(([k, n]) => Number(n) > 0 && k.split("|").every((x, i) => s[i] == null || s[i] === "" || x === s[i]));
+}
+function optsHtml(p) {
+  const s = selOpt[p.id] || [], k = comboOf(p);
+  const grp = p.variants.groups.map((g, gi) => `<div class="vgrp"><b>${esc(g.label)} *</b><div class="vrow">` +
+    g.values.map(v => {
+      const on = s[gi] === v, av = on || valAvail(p, gi, v);
+      return `<button class="vopt${on ? " on" : ""}" data-vg="${gi}" data-vv="${esc(v)}"${av ? "" : " disabled"}>${esc(v)}${av ? "" : " • " + esc(t("vOut"))}</button>`;
+    }).join("") + `</div></div>`).join("");
+  return grp + (k ? `<div class="vnote">${esc(t("vAvail"))}: <strong>${comboStock(p, k)}</strong></div>` : `<div class="vnote">${esc(t("pickOpts"))}</div>`);
+}
+function pickOpt(gi, val) {
+  const p = products.find(x => x.id === openId); if (!p || !p.variants) return;
+  gi = Number(gi);
+  const s = selOpt[p.id] || (selOpt[p.id] = []);
+  if (s[gi] === val) s[gi] = undefined;
+  else if (valAvail(p, gi, val)) s[gi] = val;
+  showDetail(p.id, true);
+}
+
 function showDetail(id, keepScroll) {
   const p = products.find(x => x.id === id);
   if (!p) { closeDetail(); return; }
   openId = id;
+  const k = p.variants ? comboOf(p) : "";
+  const avail = p.variants ? (k ? comboStock(p, k) > 0 : false) : p.stock > 0;
   $("home").hidden = true; $("detail").hidden = false;
   $("detail").innerHTML = `<div class="detail">
     <button class="back" data-act="closeDetail">${esc(t("back"))}</button>
@@ -425,7 +503,7 @@ function showDetail(id, keepScroll) {
     ${p.sub ? `<div class="spec"><span>${esc(t("subShort"))}</span><strong>${esc(t("sc_" + p.sub))}</strong></div>` : ""}
     <div class="spec"><span>${esc(t("seller"))}</span><strong>${esc(p.owner)}</strong></div>
     ${p.variants ? optsHtml(p) : ""}
-    ${isMine(p) || p.stock <= 0 ? "" : `<div class="row" style="margin-top:14px"><button class="pay${p.variants && !comboOf(p) ? " dis" : ""}" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold${p.variants && !comboOf(p) ? " dis" : ""}" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
+    ${isMine(p) || p.stock <= 0 ? "" : `<div class="row" style="margin-top:14px"><button class="pay${avail ? "" : " dis"}" data-pay="${esc(p.id)}">${esc(t("payPi"))}</button><button class="gold${avail ? "" : " dis"}" data-cart="${esc(p.id)}">${esc(t("addCartFull"))}</button></div>`}
     ${isMine(p) ? `<button class="del" data-del="${esc(p.id)}">${esc(t("del"))}</button>` : `<button class="rep" data-report="${esc(p.id)}">${esc(t("report"))}</button>`}
   </div>`;
   if (!keepScroll) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -433,68 +511,6 @@ function showDetail(id, keepScroll) {
 function closeDetail() { openId = null; $("detail").hidden = true; $("detail").innerHTML = ""; $("home").hidden = false; }
 function renderCartLabel() { $("tCart").textContent = `${t("cart")} (${cart.length})`; }
 
-/* ============ Fashion subcategories ============ */
-const SUBCATS = ["men_clothes","women_clothes","men_shoes","women_shoes","men_watches","women_watches","bags","jackets"];
-// لاستبدال الأيقونة بصورة حقيقية لتصنيف فرعي: ضع رابط https هنا، مثل: men_shoes: "https://.../shoes.jpg"
-const PHOTO_BASE = "https://hmzhalhwry223-lab.github.io/";   // صور التصنيفات: ارفع الملف باسم sc_<التصنيف>.jpg بجانب index.html
-const SUB_PHOTO = Object.fromEntries(SUBCATS.map(k => [k, PHOTO_BASE + "sc_" + k + ".jpg"]));
-const SUBSVG = {
- men_clothes:'<path d="M17 8 6 14l4 8 5-2v22h18V20l5 2 4-8-11-6"/><path d="M17 8l7 8 7-8M24 16v26"/>',
- women_clothes:'<path d="M20 5l4 6 4-6M20 5l-2 15-9 22h30l-9-22-2-15"/><path d="M18 20h12"/>',
- men_shoes:'<path d="M5 14h8c0 6 4 9 10 10l11 3c6 1 9 3 9 7v2H5z"/><path d="M5 38h38M17 24l3 4M23 26l3 4"/>',
- women_shoes:'<path d="M8 10v24c0 2 1 3 3 3h9l9-9c8 0 13 3 13 9v1"/><path d="M8 10c4 0 7 2 10 6 3 5 7 8 11 9"/><path d="M38 38l1 4"/>',
- men_watches:'<circle cx="24" cy="24" r="9"/><path d="M24 19v5l3 3M19 15l1-9h8l1 9M19 33l1 9h8l1-9"/>',
- women_watches:'<circle cx="24" cy="26" r="7"/><path d="M24 22v4l2 2M20 20l1-12h6l1 12M20 32l1 10h6l1-10"/><path d="M24 2l2.5 3L24 8l-2.5-3z"/>',
- bags:'<path d="M8 18h32l3 22H5z"/><path d="M17 18v-4a7 7 0 0 1 14 0v4M17 26v2M31 26v2"/>',
- jackets:'<path d="M17 7 7 14v27h8V23M31 7l10 7v27h-8V23"/><path d="M17 7l7 10 7-10M24 17v24M15 23v18M33 23v18"/>'
-};
-const SUBBG = {men_clothes:["#1e3a5f","#0b1220"],women_clothes:["#9d174d","#3b0764"],men_shoes:["#78350f","#1c1917"],women_shoes:["#be185d","#4c1d95"],men_watches:["#334155","#020617"],women_watches:["#b45309","#4a1d06"],bags:["#7c2d12","#1c1917"],jackets:["#14532d","#052e16"]};
-const subIcon = k => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SUBSVG[k] || ""}</svg>`;
-const subBg = k => { const g = SUBBG[k] || ["#065f46","#047857"]; return ` style="background:linear-gradient(145deg,${g[0]},${g[1]})"`; };
-let sub = "";   // التصنيف الفرعي المفتوح داخل قسم الملابس ("" = صفحة التصنيفات، "_none" = بدون تصنيف)
-const subLabel = k => k === "_none" ? t("sc_none") : t("sc_" + k);
-function fashionBar() {
-  const title = sub ? subLabel(sub) : t("fashionT");
-  return `<div class="fbar"><button class="back" data-act="fashionBack">${esc(t("back"))}</button><h2>${esc(title)}</h2></div>`;
-}
-function fashionCards() {
-  const fp = products.filter(p => p.cat === "fashion");
-  const none = fp.filter(p => !SUBCATS.includes(p.sub)).length;
-  return SUBCATS.map(k => {
-    const n = fp.filter(p => p.sub === k).length, ph = httpsUrl(SUB_PHOTO[k]);
-    return `<button class="scard${ph ? " ph" : ""}" data-sub="${k}"${subBg(k)}>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async" data-img data-s="${k}">` : subIcon(k)}<span class="sn">${esc(t("sc_" + k))}</span><span class="sc">${n} ${esc(t("count"))}</span></button>`;
-  }).join("") + (none ? `<button class="snone" data-sub="_none">${esc(t("sc_none"))} (${none})</button>` : "");
-}
-function toggleSub() {
-  const w = $("pSubWrap"), c = $("pCat"); if (w && c) w.hidden = c.value !== "fashion";
-}
-
-/* ============ Product options (variants) ============ */
-const cleanV = (s, n) => String(s ?? "").replace(/[\u0000-\u001f<>|"\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
-const selOpt = {};   // اختيار الزبون لكل منتج: id -> [قيمة لكل مجموعة]
-let vType = "none", varStock = {};
-const comboOf = p => { const s = selOpt[p.id] || []; return p.variants && s.length === p.variants.groups.length && p.variants.groups.every((g, i) => s[i]) ? s.join("|") : ""; };
-const comboStock = (p, k) => Number((p.variants.stock || {})[k]) || 0;
-// هل في تركيبة متوفرة تجمع هذه القيمة مع اختيارات الزبون الحالية؟
-function valAvail(p, gi, val) {
-  const s = (selOpt[p.id] || []).slice(); s[gi] = val;
-  return Object.entries(p.variants.stock).some(([k, n]) => Number(n) > 0 && k.split("|").every((x, i) => s[i] == null || s[i] === "" || x === s[i]));
-}
-function optsHtml(p) {
-  const s = selOpt[p.id] || [], k = comboOf(p);
-  const grp = p.variants.groups.map((g, gi) => `<div class="vgrp"><b>${esc(g.label)} *</b><div class="vrow">` +
-    g.values.map(v => { const on = s[gi] === v, av = on || valAvail(p, gi, v);
-      return `<button class="vopt${on ? " on" : ""}" data-vg="${gi}" data-vv="${esc(v)}"${av ? "" : " disabled"}>${esc(v)}${av ? "" : " • " + esc(t("vOut"))}</button>`; }).join("") + `</div></div>`).join("");
-  return grp + (k ? `<div class="vnote">${esc(t("vAvail"))}: <strong>${comboStock(p, k)}</strong></div>` : `<div class="vnote">${esc(t("pickOpts"))}</div>`);
-}
-function pickOpt(gi, val) {
-  const p = products.find(x => x.id === openId); if (!p || !p.variants) return;
-  gi = Number(gi);
-  const s = selOpt[p.id] || (selOpt[p.id] = []);
-  if (s[gi] === val) s[gi] = undefined;
-  else if (valAvail(p, gi, val)) s[gi] = val;
-  showDetail(p.id, true);
-}
 const VPRESET = {
   clothes: { l1: "vSize", v1: "S, M, L, XL, XXL", l2: "vColor" },
   shoes: { l1: "vShoe", v1: "36, 37, 38, 39, 40, 41, 42, 43, 44, 45", l2: "vColor" },
@@ -540,11 +556,13 @@ function rebuildVarTable() {
   const gs = readGroups();
   const cs = gs.length && !gs.some(g => g.values.length > 20) ? combosOf(gs) : gs.length ? null : [];
   if (cs === null) { tb.innerHTML = `<div class="err">${esc(t("vTooMany"))}</div>`; $("pVTot").textContent = ""; return; }
-  tb.innerHTML = cs.map(c => { const k = c.join("|"); if (varStock[k] === undefined) varStock[k] = 1;
-    return `<div class="vst"><span>${esc(c.join(" / "))}</span><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-vk="${esc(k)}" value="${varStock[k]}"></div>`; }).join("");
+  tb.innerHTML = cs.map(c => {
+    const k = c.join("|");
+    if (varStock[k] === undefined) varStock[k] = 1;
+    return `<div class="vst"><span>${esc(c.join(" / "))}</span><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-vk="${esc(k)}" value="${varStock[k]}"></div>`;
+  }).join("");
   updVarTot();
 }
-// يرجع null (بدون خيارات)، أو false (خيارات غير صالحة)، أو {groups, stock}
 function collectVariants() {
   if (vType === "none") return null;
   const gs = readGroups();
@@ -555,10 +573,8 @@ function collectVariants() {
   return { groups: gs, stock };
 }
 
-/* ============ Cart ============ */
 function addToCart(id) {
-  const p = products.find(x => x.id === id); if (!p) return;
-  if (isMine(p)) return;
+  const p = products.find(x => x.id === id); if (!p || isMine(p)) return;
   if (p.stock <= 0) { setStatus(t("soldOut")); return; }
   let opt = "", optLabel = "";
   if (p.variants) {
@@ -566,8 +582,8 @@ function addToCart(id) {
     if (!opt || comboStock(p, opt) <= 0) { modal(t("cart"), `<p>${esc(t("pickOpts"))}</p>`); return; }
     optLabel = p.variants.groups.map((g, i) => g.label + ": " + opt.split("|")[i]).join(" • ");
   }
-  const ex = cart.find(i => i.id === id);
-  if (ex) { if (p.variants) { ex.opt = opt; ex.optLabel = optLabel; saveCart(); setStatus(t("inCart") + ": " + p.title); } return; }
+  const ex = cart.find(i => i.id === id && (i.opt || "") === opt);
+  if (ex) { setStatus(t("inCart") + ": " + p.title); return; }
   if (cart.length && cart[0].owner.toLowerCase() !== p.owner.toLowerCase()) { modal(t("cart"), `<p>${esc(t("oneSeller"))}</p>`); return; }
   cart.push({ id: p.id, title: p.title, amount: p.amount, owner: p.owner, opt, optLabel });
   saveCart(); renderCartLabel(); setStatus(t("inCart") + ": " + p.title);
@@ -582,11 +598,15 @@ function payCart() {
   if (!cart.length) return;
   closeModal();
   const items = cart.slice(), total = Number(items.reduce((s, i) => s + i.amount, 0).toFixed(4));
-  askShip(ship => pay(total, `PiPrime (${items.length})`, { itemIds: items.map(i => i.id), seller: items[0].owner, ship, options: Object.fromEntries(items.filter(i => i.opt).map(i => [i.id, i.opt])) }));
+  askShip(ship => pay(total, `PiPrime (${items.length})`, {
+    itemIds: [...new Set(items.map(i => i.id))],
+    seller: items[0].owner,
+    ship,
+    options: Object.fromEntries(items.filter(i => i.opt).map(i => [i.id, i.opt]))
+  }));
 }
 function payOne(id) {
-  const p = products.find(x => x.id === id); if (!p) return;
-  if (isMine(p)) return;
+  const p = products.find(x => x.id === id); if (!p || isMine(p)) return;
   if (p.stock <= 0) { setStatus(t("soldOut")); return; }
   const options = {};
   if (p.variants) {
@@ -597,7 +617,6 @@ function payOne(id) {
   askShip(ship => pay(p.amount, "PiPrime: " + p.title, { itemIds: [p.id], seller: p.owner, ship, options }));
 }
 
-/* ============ Products ============ */
 function updateCom() {
   const el = $("pCom"), inp = $("pAmount");
   if (!el || !inp) return;
@@ -606,6 +625,8 @@ function updateCom() {
   const c = commissionOf(a), get = Number((a - c).toFixed(4));
   el.textContent = t("comNote") + " • " + t("comFee") + ": " + c + " " + unit() + " • " + t("comGet") + ": " + get + " " + unit();
 }
+
+let imgBlob = null, imgUrl = "", imgJob = Promise.resolve();
 function openAdd() {
   if (!user) { connect().then(ok => ok && openAdd()); return; }
   if (!isOwner()) return;
@@ -628,9 +649,7 @@ function openAdd() {
   toggleSub();
   updateCom();
 }
-/* ---------- صورة المنتج من المعرض ---------- */
-let imgBlob = null, imgUrl = "", imgJob = Promise.resolve();
-// نصغّر الصورة ونحوّلها JPEG (إعادة الرسم تحذف بيانات الموقع المخزّنة داخل الصورة)
+
 async function shrinkImage(file) {
   const src = URL.createObjectURL(file);
   try {
@@ -648,6 +667,7 @@ async function shrinkImage(file) {
     throw new Error(t("imgBad"));
   } finally { URL.revokeObjectURL(src); }
 }
+
 function pickImage(input) {
   const file = input.files && input.files[0], prev = $("pPrev");
   imgBlob = null; imgUrl = ""; prev.hidden = true; $("pErr").textContent = "";
@@ -657,6 +677,7 @@ function pickImage(input) {
     imgBlob = b; prev.src = URL.createObjectURL(b); prev.hidden = false;
   }).catch(e => { input.value = ""; $("pErr").textContent = e.message; });
 }
+
 async function uploadImage() {
   if (!imgBlob) return "";
   if (imgUrl) return imgUrl;
@@ -687,6 +708,7 @@ async function saveProduct() {
   } catch (e) { $("pErr").textContent = "Error: " + e.message; }
   saving = false;
 }
+
 async function delProduct(id) {
   if (!confirm(t("delQ"))) return;
   try {
@@ -696,7 +718,6 @@ async function delProduct(id) {
   } catch (e) { setStatus("Delete error: " + e.message); }
 }
 
-/* ============ Report ============ */
 const REASONS = ["prohibited","fake","scam","adult","other"];
 let reportId = null, reporting = false;
 async function openReport(id) {
@@ -720,13 +741,11 @@ async function sendReport() {
   reporting = false;
 }
 
-/* ============ Orders ============ */
 function parseShip(s) {
   if (!s) return null;
   if (typeof s === "string") { try { s = JSON.parse(s); } catch (e) { return null; } }
   return s && typeof s === "object" ? s : null;
 }
-// الحالة الحقيقية للطلب، وللملغي حسب حالة الاسترداد الفعلية
 function statusLabel(o) {
   if (o.status === "cancelled") {
     if (o.payout_status === "paid") return t("st_cancelled");
@@ -735,6 +754,29 @@ function statusLabel(o) {
   }
   return t("st_" + o.status);
 }
+
+async function refreshBadge() {
+  if (!user || !token) return;
+  try {
+    const d = await api("/api/orders", undefined, true);
+    const mine = me().toLowerCase();
+    const n = (d.orders || []).filter(o => {
+      if (o.disputed) return false;
+      const isS = String(o.seller).toLowerCase() === mine;
+      const isB = String(o.buyer).toLowerCase() === mine;
+      return (isS && o.status === "paid") || (isB && o.status === "shipped");
+    }).length;
+    let el = $("ordBdg");
+    if (!n) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement("i");
+      el.id = "ordBdg"; el.className = "bdg";
+      $("nOrd").appendChild(el);
+    }
+    el.textContent = n > 9 ? "9+" : String(n);
+  } catch (e) {}
+}
+
 async function openOrders() {
   if (!(await connect())) return;
   modal(t("orders"), `<p>${esc(t("loading"))}</p>`);
@@ -774,6 +816,7 @@ async function openOrders() {
     }).join("");
   } catch (e) { $("mBody").innerHTML = `<p>Error: ${esc(e.message)}</p>`; }
 }
+
 let disputeId = null, disputing = false;
 const DREASONS = ["not_received", "not_as_described", "other"];
 function openDispute(id) {
@@ -790,9 +833,11 @@ async function sendDispute() {
   try {
     await api("/api/orders/dispute", { id: disputeId, reason: $("dWhy").value, note: $("dNote").value.trim().slice(0, 300) }, true);
     $("mBody").innerHTML = `<p>${esc(t("dDone"))}</p>`; disputeId = null;
+    refreshBadge();
   } catch (e) { $("dErr").textContent = "Error: " + e.message; }
   disputing = false;
 }
+
 let trackId = null;
 function openTrack(id) {
   trackId = id;
@@ -808,11 +853,13 @@ function trackGo() {
   setOrder(trackId, "shipped", { carrier: car, tracking: num });
 }
 async function setOrder(id, status, extra) {
-  try { await api("/api/orders/status", Object.assign({ id, status }, extra || {}), true); openOrders(); }
-  catch (e) { setStatus("Error: " + e.message); }
+  try {
+    await api("/api/orders/status", Object.assign({ id, status }, extra || {}), true);
+    await openOrders();
+    refreshBadge();
+  } catch (e) { setStatus("Error: " + e.message); }
 }
 
-/* ============ Theme ============ */
 function themeIcon() { $("themeBtn").textContent = document.documentElement.dataset.theme === "dark" ? "☀️" : "🌙"; }
 function toggleTheme() {
   const dark = document.documentElement.dataset.theme !== "dark";
@@ -820,8 +867,6 @@ function toggleTheme() {
   try { localStorage.setItem("piprime_theme_v1", dark ? "dark" : "light"); } catch (e) {}
   themeIcon();
 }
-
-/* ============ Account, modal, language ============ */
 function openAccount() {
   const mine = products.filter(isMine);
   modal(t("acc"), `<p style="margin-bottom:10px">Pi: <strong>${user ? esc(me()) : "-"}</strong></p>` +
@@ -843,7 +888,6 @@ function applyLang() {
 }
 function setNav(id) { ["nHome","nOrd","nCart","nAcc"].forEach(n => $(n).classList.toggle("on", n === id)); }
 
-/* ============ Events (single delegated handler) ============ */
 const ACTS = {
   connect: () => { closeModal(); connect(); }, render, add: openAdd, save: saveProduct, close: closeModal,
   home: () => { closeDetail(); cat = "all"; sub = ""; setNav("nHome"); render(); },
@@ -852,6 +896,7 @@ const ACTS = {
   cart: () => { setNav("nCart"); openCart(); }, account: () => { setNav("nAcc"); openAccount(); },
   closeDetail, payCart, sendReport, shipGo, sendDispute, trackGo, theme: toggleTheme
 };
+
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act],[data-cat],[data-open],[data-cart],[data-pay],[data-del],[data-rm],[data-report],[data-ost],[data-dispute],[data-vv],[data-sub]");
   if (e.target.id === "modal") return closeModal();
@@ -883,8 +928,12 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("error", e => {
   const img = e.target;
-  if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) { const c = img.dataset.c; if (img.dataset.s) { const sc = img.closest(".scard"); if (sc) sc.classList.remove("ph"); }
-    img.insertAdjacentHTML("afterend", img.dataset.s ? subIcon(img.dataset.s) : icon(c)); img.remove(); }
+  if (img && img.tagName === "IMG" && img.hasAttribute("data-img")) {
+    const c = img.dataset.c;
+    if (img.dataset.s) { const sc = img.closest(".scard"); if (sc) sc.classList.remove("ph"); }
+    img.insertAdjacentHTML("afterend", img.dataset.s ? subIcon(img.dataset.s) : icon(c));
+    img.remove();
+  }
 }, true);
 $("q").addEventListener("input", render);
 $("lang").addEventListener("change", e => {
@@ -892,54 +941,11 @@ $("lang").addEventListener("change", e => {
   try { localStorage.setItem(LANG_KEY, lang); } catch (x) {}
   applyLang(); render();
 });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshBadge(); });
+setInterval(refreshBadge, 60000);
 
 themeIcon(); applyLang(); render(); loadProducts();
+window.addEventListener("load", () => { if (!user && hasPi()) setTimeout(() => connect(), 600); });
 </script>
-  <script>
-(function () {
-  var st = document.createElement("style");
-  st.textContent = "#nOrd{position:relative}#nOrd .bdg{position:absolute;top:-4px;left:calc(50% + 4px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center;line-height:1}";
-  document.head.appendChild(st);
-
-  async function check() {
-    if (!user || !token) return;
-    try {
-      var d = await api("/api/orders", undefined, true);
-      var mine = me().toLowerCase(), n = 0;
-      d.orders.forEach(function (o) {
-        if (o.disputed) return;
-        var isS = String(o.seller).toLowerCase() === mine;
-        var isB = String(o.buyer).toLowerCase() === mine;
-        if ((isS && o.status === "paid") || (isB && o.status === "shipped")) n++;
-      });
-      var el = document.getElementById("ordBdg");
-      if (!n) { if (el) el.remove(); return; }
-      if (!el) {
-        el = document.createElement("i");
-        el.id = "ordBdg"; el.className = "bdg";
-        document.getElementById("nOrd").appendChild(el);
-      }
-      el.textContent = n > 9 ? "9+" : String(n);
-    } catch (e) {}
-  }
-
-  // أول ما يسجّل الدخول
-  var w = setInterval(function () { if (user) { clearInterval(w); check(); } }, 1500);
-  // تحديث كل دقيقة وعند الرجوع للتطبيق
-  setInterval(check, 60000);
-  document.addEventListener("visibilitychange", function () { if (!document.hidden) check(); });
-  // بعد "تم الشحن" أو "تأكيد الاستلام"
-  var so = setOrder;
-  setOrder = function () {
-    var r = so.apply(this, arguments);
-    Promise.resolve(r).then(check);
-    return r;
-  };
-})();
-  </script>
-  <script>
-setTimeout(function () { if (!user && hasPi()) connect(); }, 800);
-  </script>
-  <script src="detail-ui.js"></script>
 </body>
 </html>
