@@ -2,9 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<script>try{if(localStorage.getItem("piprime_theme_v1")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{if(localStorage.getItem("shopra_theme_v1")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>PiPrime</title>
+<title>Shopra</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -134,7 +134,7 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
       <button id="authBtn" class="chip" data-act="connect"></button>
       <select id="lang" class="chip" aria-label="language"><option value="ar">العربية</option><option value="en">English</option></select>
     </div>
-    <div class="brand">PiPrime <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg></div></div>
+    <div class="brand">Shopra <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg></div></div>
   </div>
   <div class="search"><input id="q" type="search" autocomplete="off"><button class="gold" data-act="render" id="searchBtn"></button></div>
 </div></header>
@@ -166,7 +166,7 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
 const API = "https://piprime-api.alhwryh311.workers.dev";
 const SANDBOX = true;
 const OWNERS = ["ha173h", "wdf342"];
-const CART_KEY = "piprime_cart_v2", LANG_KEY = "piprime_lang_v1", SHIP_KEY = "piprime_ship_v1";
+const CART_KEY = "shopra_cart_v2", LANG_KEY = "shopra_lang_v1", SHIP_KEY = "shopra_ship_v1";
 const CATS = ["fashion","sports","beauty","auto","gaming","electronics","home","stores","services"];
 const SUBCATS = ["men_clothes","women_clothes","men_shoes","women_shoes","men_watches","women_watches","bags","jackets"];
 const PHOTO_BASE = "https://hmzhalhwry223-lab.github.io/";
@@ -209,7 +209,7 @@ ar:{dir:"rtl",connect:"ربط حساب Pi",search:"بحث",ph:"ابحث عن م�
  needPi:"افتح التطبيق داخل Pi Browser لتسجيل الدخول.",needLogin:"سجّل الدخول بحساب Pi أولاً.",
  cartEmpty:"السلة فارغة.",oneSeller:"السلة تقبل منتجات من تاجر واحد فقط. أتمم الدفع أو أفرغ السلة أولاً.",
  inCart:"✓ أُضيف للسلة",total:"المجموع",myItems:"منتجاتي",privacy:"سياسة الخصوصية",tos:"شروط الاستخدام",
- netNote:"PiPrime • Pi Testnet",ready:"جاهز",paid:"✓ اكتملت الدفعة",cancelled:"أُلغيت الدفعة",pendingDone:"✓ اكتملت الدفعة المعلّقة",pendingCancel:"أُلغيت الدفعة المعلّقة",
+ netNote:"Shopra • Pi Testnet",ready:"جاهز",paid:"✓ اكتملت الدفعة",cancelled:"أُلغيت الدفعة",pendingDone:"✓ اكتملت الدفعة المعلّقة",pendingCancel:"أُلغيت الدفعة المعلّقة",
  fill:"أكمل الحقول المطلوبة وسعراً أكبر من صفر.",saving:"جارٍ النشر...",orders:"طلباتي",noOrders:"لا توجد طلبات بعد.",
  st_paid:"مدفوع",st_shipped:"تم الشحن",st_received:"تم الاستلام",markShipped:"تم الشحن",markReceived:"تأكيد الاستلام",asBuyer:"شراء",asSeller:"بيع",
  report:"🚩 إبلاغ عن هذا المنتج",repT:"إبلاغ عن منتج",repWhy:"سبب البلاغ",repNote:"تفاصيل إضافية (اختياري)",repSend:"إرسال البلاغ",repDone:"✓ وصلنا بلاغك وسنراجعه. شكراً لك.",
@@ -244,7 +244,7 @@ en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or servic
  needPi:"Open the app inside Pi Browser to sign in.",needLogin:"Sign in with Pi first.",
  cartEmpty:"Your cart is empty.",oneSeller:"A cart can hold items from one seller only. Pay or empty the cart first.",
  inCart:"✓ Added to cart",total:"Total",myItems:"My products",privacy:"Privacy Policy",tos:"Terms of Service",
- netNote:"PiPrime • Pi Testnet",ready:"Ready",paid:"✓ Payment completed",cancelled:"Payment cancelled",pendingDone:"✓ Pending payment completed",pendingCancel:"Pending payment cancelled",
+ netNote:"Shopra • Pi Testnet",ready:"Ready",paid:"✓ Payment completed",cancelled:"Payment cancelled",pendingDone:"✓ Pending payment completed",pendingCancel:"Pending payment cancelled",
  fill:"Fill the required fields and set a price above zero.",saving:"Publishing...",orders:"Orders",noOrders:"No orders yet.",
  st_paid:"Paid",st_shipped:"Shipped",st_received:"Received",markShipped:"Mark as shipped",markReceived:"Confirm received",asBuyer:"Purchase",asSeller:"Sale",
  report:"🚩 Report this product",repT:"Report product",repWhy:"Reason",repNote:"Extra details (optional)",repSend:"Send report",repDone:"✓ Report received. We will review it. Thank you.",
@@ -598,7 +598,7 @@ function payCart() {
   if (!cart.length) return;
   closeModal();
   const items = cart.slice(), total = Number(items.reduce((s, i) => s + i.amount, 0).toFixed(4));
-  askShip(ship => pay(total, `PiPrime (${items.length})`, {
+  askShip(ship => pay(total, `Shopra (${items.length})`, {
     itemIds: [...new Set(items.map(i => i.id))],
     seller: items[0].owner,
     ship,
@@ -614,7 +614,7 @@ function payOne(id) {
     if (!k || comboStock(p, k) <= 0) { modal(t("cart"), `<p>${esc(t("pickOpts"))}</p>`); return; }
     options[p.id] = k;
   }
-  askShip(ship => pay(p.amount, "PiPrime: " + p.title, { itemIds: [p.id], seller: p.owner, ship, options }));
+  askShip(ship => pay(p.amount, "Shopra: " + p.title, { itemIds: [p.id], seller: p.owner, ship, options }));
 }
 
 function updateCom() {
@@ -864,7 +864,7 @@ function themeIcon() { $("themeBtn").textContent = document.documentElement.data
 function toggleTheme() {
   const dark = document.documentElement.dataset.theme !== "dark";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  try { localStorage.setItem("piprime_theme_v1", dark ? "dark" : "light"); } catch (e) {}
+  try { localStorage.setItem("shopra_theme_v1", dark ? "dark" : "light"); } catch (e) {}
   themeIcon();
 }
 function openAccount() {
