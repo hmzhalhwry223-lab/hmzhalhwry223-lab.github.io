@@ -2,22 +2,22 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>try{var v=localStorage.getItem("piprime_theme_v1");if(v==="dark"||(!v&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>PiPrime · حل النزاعات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f3f2f8; --card:#fff; --ink:#1d1538; --muted:#6b6485; --line:#e3e0ee; --main:#4a2a9c; --warn:#b42318; --ok:#067647; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#14102a; --card:#1e1940; --ink:#f1eefb; --muted:#a39dc2; --line:#322b5c; --main:#9b7bff; --warn:#ff8a80; --ok:#5fd3a0; }
-  }
+  :root { --bg:#f3f6f4; --card:#fff; --ink:#10231d; --muted:#64748b; --line:#e2e8f0; --main:#065f46; --warn:#b42318; --warnbtn:#b42318; --ok:#047857; color-scheme:light; }
+  :root[data-theme="dark"] { --bg:#0b0f0e; --card:#141b19; --ink:#e8efec; --muted:#94a3a0; --line:#263330; --main:#065f46; --warn:#ff8a80; --warnbtn:#dc2626; --ok:#047857; color-scheme:dark; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; padding:16px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:'Tajawal',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; padding:16px; }
   h1 { font-size:20px; margin:4px 0 14px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
   input[type=password] { width:100%; padding:12px; border:1px solid var(--line); border-radius:10px; font-size:16px; background:var(--bg); color:var(--ink); direction:ltr; }
-  button { width:100%; padding:12px; border:0; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; margin-top:8px; }
+  button { width:100%; padding:12px; border:0; border-radius:10px; font-size:16px; font-weight:700; cursor:pointer; margin-top:8px; font-family:inherit; }
   .main { background:var(--main); color:#fff; }
-  .refund { background:var(--warn); color:#fff; }
+  .refund { background:var(--warnbtn); color:#fff; }
   .payout { background:var(--ok); color:#fff; }
   button:disabled { opacity:.5; }
   .row { display:flex; justify-content:space-between; gap:8px; padding:4px 0; font-size:14px; }
@@ -143,11 +143,4 @@ async function resolve(o, action, b1, b2) {
   } catch (e) {
     alert("تعذّر الاتصال بالخادم");
   }
-  loadDisputes();
-}
-
-$("load").onclick = loadDisputes;
-$("key").addEventListener("keydown", e => { if (e.key === "Enter") loadDisputes(); });
-</script>
-</body>
-</html>
+  load
