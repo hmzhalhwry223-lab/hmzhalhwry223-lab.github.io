@@ -1,4 +1,4 @@
-/* PiPrime: تصميم صفحة المنتج + زر تعديل المنتج (يُحمَّل بعد السكريبت الرئيسي).
+/* Shopra: تصميم صفحة المنتج + زر تعديل المنتج (يُحمَّل بعد السكريبت الرئيسي).
    للتراجع: احذف سطر <script src="detail-ui.js"></script> من index.html
    زر التعديل يحتاج مسار /api/products/update بالـ Worker (يقبل img لتغيير الصورة) */
 (function () {
@@ -76,7 +76,7 @@
     var curImg = p.img ? '<img id="pEPrev" class="prev" alt="" src="' + esc(p.img) + '">' : '<img id="pEPrev" class="prev" alt="" hidden>';
     modal(X("تعديل المنتج", "Edit product"),
       '<div class="fg"><label>' + esc(t("name")) + '</label><input id="pETitle" maxlength="80" value="' + esc(p.title) + '"></div>' +
-      '<div class="fg"><label>' + esc(t("price")) + " (" + unit() + ')</label><input id="pEAmount" type="number" step="0.005" min="0.005" value="' + p.amount + '"></div>' +
+      '<div class="fg"><label>' + esc(t("price")) + " (" + unit() + ')</label><input id="pEAmount" type="number" step="0.005" min="0.005" max="1000" value="' + p.amount + '"></div>' +
       stockHtml +
       '<div class="fg"><label>' + esc(X("تغيير صورة المنتج (اختياري)", "Change product photo (optional)")) + '</label><input id="pEImg" type="file" accept="image/*">' + curImg + "</div>" +
       '<div class="fg"><label>' + esc(t("desc")) + '</label><textarea id="pEDesc" rows="3" maxlength="500">' + esc(p.desc) + "</textarea></div>" +
@@ -111,7 +111,7 @@
     var v = function (i) { return $(i).value.trim(); };
     var amount = Number(v("pEAmount"));
     var body = { id: p.id, title: v("pETitle"), description: v("pEDesc"), amount: amount };
-    if (!body.title || !body.description || !(amount > 0)) { $("pEErr").textContent = t("fill"); return; }
+    if (!body.title || !body.description || !(amount > 0 && amount <= 1000)) { $("pEErr").textContent = t("fill"); return; }
     if (p.variants) {
       var vs = {};
       document.querySelectorAll("#pEVar [data-evk]").forEach(function (i) { vs[i.dataset.evk] = Math.max(0, Math.floor(Number(i.value) || 0)); });
