@@ -5,7 +5,7 @@
 <script>try{var v=localStorage.getItem("piprime_theme_v1");if(v==="dark"||(!v&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>PiPrime · حل النزاعات</title>
+<title>Shopra · حل النزاعات</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
   :root { --bg:#f3f6f4; --card:#fff; --ink:#10231d; --muted:#64748b; --line:#e2e8f0; --main:#065f46; --warn:#b42318; --warnbtn:#b42318; --ok:#047857; color-scheme:light; }
@@ -31,7 +31,7 @@
 </style>
 </head>
 <body>
-<h1>PiPrime · حل النزاعات</h1>
+<h1>Shopra · حل النزاعات</h1>
 
 <div class="card">
   <input id="key" type="password" placeholder="المفتاح السري (ADMIN_KEY)" autocomplete="off">
@@ -128,7 +128,9 @@ function render(orders) {
 }
 
 async function resolve(o, action, b1, b2) {
-  const label = action === "refund" ? "إرجاع " + o.amount + " Test-Pi للمشتري " + o.buyer : "تحويل " + o.amount + " Test-Pi للتاجر " + o.seller;
+  const label = action === "refund"
+    ? "إرجاع " + o.amount + " Test-Pi للمشتري " + o.buyer
+    : "تحويل صافي المبلغ (من أصل " + o.amount + " Test-Pi بعد خصم العمولة) للتاجر " + o.seller;
   if (!confirm("تأكيد: " + label + " للطلب #" + o.id + "؟ ما في رجوع عن هاد القرار.")) return;
   b1.disabled = true; b2.disabled = true;
   try {
