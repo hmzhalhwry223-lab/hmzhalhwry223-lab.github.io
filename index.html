@@ -36,8 +36,10 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .st-ctl{display:flex;align-items:center;gap:6px}
 .rfbtn{background:var(--soft);color:var(--tx);border:1px solid var(--softln);border-radius:10px;padding:6px 10px;font-weight:800;font-size:11.5px;display:inline-flex;align-items:center;gap:4px}
 .rfbtn:disabled{opacity:.6;cursor:wait}
+.phbox{display:flex;flex-direction:column;gap:6px}
+.phfind{padding:8px 11px;font-size:12.5px}
 .phrow{display:flex;gap:8px;align-items:center;direction:ltr}
-.fg .phrow select{width:142px;flex-shrink:0;padding:9px 6px;font-size:12.5px;direction:ltr}
+.fg .phrow select{width:154px;flex-shrink:0;padding:9px 6px;font-size:12.5px;direction:ltr}
 .fg .phrow input{flex:1;min-width:0;direction:ltr;text-align:left}
 
 .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
@@ -274,7 +276,7 @@ ar:{dir:"rtl",connect:"ربط حساب Pi",search:"بحث",ph:"ابحث عن م�
  st_paid:"مدفوع",st_shipped:"تم الشحن",st_received:"تم الاستلام",markShipped:"تم الشحن",markReceived:"تأكيد الاستلام",asBuyer:"شراء",asSeller:"بيع",
  report:"🚩 إبلاغ عن هذا المنتج",repT:"إبلاغ عن منتج",repWhy:"سبب البلاغ",repNote:"تفاصيل إضافية (اختياري)",repSend:"إرسال البلاغ",repDone:"✓ وصلنا بلاغك وسنراجعه. شكراً لك.",
  r_prohibited:"منتج ممنوع (أسلحة، مخدرات...)",r_fake:"مقلّد أو مزيّف",r_scam:"احتيال أو نصب",r_adult:"محتوى للبالغين",r_other:"سبب آخر",repOwn:"لا يمكنك الإبلاغ عن منتجك.",
- shipT:"عنوان التوصيل",sName:"الاسم الكامل *",sPhone:"رقم الهاتف (للتوصيل فقط) *",sPhoneBad:"أدخل رقم هاتف صحيح.",sCity:"المدينة *",sAddr:"العنوان التفصيلي *",sNote:"ملاحظات للتاجر (اختياري)",sGo:"متابعة إلى الدفع",
+ shipT:"عنوان التوصيل",sName:"الاسم الكامل *",sPhone:"رقم الهاتف (للتوصيل فقط) *",sPhoneFind:"ابحث عن دولة أو رمز (+962، Jordan...)",sPhoneBad:"أدخل رقم هاتف صحيح.",sCity:"المدينة *",sAddr:"العنوان التفصيلي *",sNote:"ملاحظات للتاجر (اختياري)",sGo:"متابعة إلى الدفع",
  sNeed:"أكمل الاسم والهاتف والمدينة والعنوان.",sTo:"التوصيل إلى",payOk:"✓ تم تحويل المبلغ للتاجر",payFail:"تعذّر التحويل، سيُعاد تلقائياً",payWait:"بانتظار التحويل للتاجر",
  dispute:"⚠️ في مشكلة بالطلب",disputed:"الطلب قيد المراجعة والمبلغ معلّق",
  autoB:"سيُحوَّل المبلغ للتاجر تلقائياً بعد {n} يوم إن لم تؤكد الاستلام",autoS:"سيُحوَّل لك المبلغ تلقائياً بعد {n} يوم إن لم يُفتح نزاع",
@@ -309,7 +311,7 @@ en:{dir:"ltr",connect:"Connect Pi",search:"Search",ph:"Search products or servic
  st_paid:"Paid",st_shipped:"Shipped",st_received:"Received",markShipped:"Mark as shipped",markReceived:"Confirm received",asBuyer:"Purchase",asSeller:"Sale",
  report:"🚩 Report this product",repT:"Report product",repWhy:"Reason",repNote:"Extra details (optional)",repSend:"Send report",repDone:"✓ Report received. We will review it. Thank you.",
  r_prohibited:"Prohibited item (weapons, drugs...)",r_fake:"Counterfeit or fake",r_scam:"Scam or fraud",r_adult:"Adult content",r_other:"Other",repOwn:"You cannot report your own product.",
- shipT:"Delivery address",sName:"Full name *",sPhone:"Phone number (for delivery only) *",sPhoneBad:"Enter a valid phone number.",sCity:"City *",sAddr:"Street address *",sNote:"Note to seller (optional)",sGo:"Continue to payment",
+ shipT:"Delivery address",sName:"Full name *",sPhone:"Phone number (for delivery only) *",sPhoneFind:"Search country or code (+962, Jordan...)",sPhoneBad:"Enter a valid phone number.",sCity:"City *",sAddr:"Street address *",sNote:"Note to seller (optional)",sGo:"Continue to payment",
  sNeed:"Fill in name, phone, city and address.",sTo:"Deliver to",payOk:"✓ Payout sent to seller",payFail:"Payout failed, will retry",payWait:"Payout pending",
  dispute:"⚠️ Problem with this order",disputed:"Order under review, payment on hold",
  autoB:"Payment goes to the seller automatically in {n} day(s) unless you confirm receipt",autoS:"You will be paid automatically in {n} day(s) unless a dispute is opened",
@@ -492,16 +494,32 @@ function formatPhone(dial, rawLocal) {
   if (digits.length < 5) return "";
   return (d + digits).slice(0, 30);
 }
+function buildCountryOpts(query, selectedDial) {
+  const q = String(query || "").trim().toLowerCase();
+  const qDigits = q.replace(/[^\d]/g, "");
+  const matches = !q ? COUNTRIES : COUNTRIES.filter(([flag, dial, name]) => {
+    const dDigits = dial.replace(/\D/g, "");
+    return name.toLowerCase().includes(q) || dial.toLowerCase().includes(q) || (qDigits && dDigits.includes(qDigits)) || flag.includes(q);
+  });
+  const pool = matches.length ? matches : COUNTRIES;
+  const pick = pool.some(([, dial]) => dial === selectedDial) ? selectedDial : pool[0][1];
+  return pool.map(([flag, dial, name]) =>
+    `<option value="${esc(dial)}"${dial === pick ? " selected" : ""}>${flag} ${esc(dial)} (${esc(name)})</option>`).join("");
+}
+function filterCountryCodes() {
+  const inp = $("sDialSearch"), sel = $("sDial");
+  if (!inp || !sel) return;
+  sel.innerHTML = buildCountryOpts(inp.value, sel.value);
+}
 async function askShip(cb) {
   if (!(await connect())) return;
   shipCb = cb;
   const s = loadShip();
   const ph = splitSavedPhone(s.phone || "", s.dial || "+962");
-  const cOpts = COUNTRIES.map(([flag, dial, name]) =>
-    `<option value="${esc(dial)}"${dial === ph.dial ? " selected" : ""}>${flag} ${esc(dial)} (${esc(name)})</option>`).join("");
+  const cOpts = buildCountryOpts("", ph.dial);
   const f = (id, label, val, tag) => `<div class="fg"><label>${esc(t(label))}</label>` +
     (tag === "ta" ? `<textarea id="${id}" rows="2" maxlength="200">${esc(val)}</textarea>` : `<input id="${id}" maxlength="80" value="${esc(val)}"${tag || ""}>`) + `</div>`;
-  const phoneField = `<div class="fg"><label>${esc(t("sPhone"))}</label><div class="phrow"><select id="sDial" aria-label="Country code">${cOpts}</select><input id="sPhone" type="tel" inputmode="tel" maxlength="22" autocomplete="tel-national" placeholder="791234567" value="${esc(ph.local)}"></div></div>`;
+  const phoneField = `<div class="fg"><label>${esc(t("sPhone"))}</label><div class="phbox"><input id="sDialSearch" class="phfind" type="search" autocomplete="off" placeholder="${esc(t("sPhoneFind"))}"><div class="phrow"><select id="sDial" aria-label="Country code">${cOpts}</select><input id="sPhone" type="tel" inputmode="tel" maxlength="22" autocomplete="tel-national" placeholder="791234567" value="${esc(ph.local)}"></div></div></div>`;
   modal(t("shipT"),
     f("sName", "sName", s.name || "", ' autocomplete="name"') + phoneField +
     f("sCity", "sCity", s.city || "", ' autocomplete="address-level2"') + f("sAddr", "sAddr", s.addr || "", "ta") +
@@ -1035,7 +1053,8 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("input", e => {
   const el = e.target; if (!el) return;
-  if (el.id === "pAmount") updateCom();
+  if (el.id === "sDialSearch") filterCountryCodes();
+  else if (el.id === "pAmount") updateCom();
   else if (el.dataset && el.dataset.vin) rebuildVarTable();
   else if (el.dataset && el.dataset.vk !== undefined) { varStock[el.dataset.vk] = Math.max(0, Math.floor(Number(el.value) || 0)); updVarTot(); }
 });
