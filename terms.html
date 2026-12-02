@@ -79,7 +79,7 @@ const DATA = {
       {
         h: "2. العملة والمدفوعات",
         items: [
-          "تتم جميع المعاملات والأسعار داخل Shopra بعملة Pi فقط (أو Test-Pi خلال مرحلة الاختبار).",
+          "تتم جميع المعاملات والأسعار داخل Shopra بعملة Pi فقط (عبر Pi Testnet خلال مرحلة الاختبار وعبر Pi Network عند التفعيل الرسمي).",
           "لا يُسمح بطلب أو قبول أي عملات ورقية أو عملات رقمية أخرى خارج منظومة Pi.",
           "يُحتفظ بمبلغ الطلب في حالة معلّقة لحماية المشتري حتى إتمام الشحن وتأكيد الاستلام أو انتهاء المهلة المحددة."
         ]
@@ -87,7 +87,7 @@ const DATA = {
       {
         h: "3. الشحن، الاستلام، والاسترداد التلقائي",
         items: [
-          "يلتزم البائع بشحن الطلب وإدخال شركة الشحن ورقم التتبع الصحيح خلال 10 أيام من تاريخ الدفع، وإلا يُلغى الطلب ويُسترد المبلغ تلقائياً للمشتري.",
+          "يلتزم البائع بشحن الطلب وإدخال شركة الشحن ورقم التتبع الصحيح خلال 10 أيام من تاريخ الدفع، وإلا يُلغى الطلب ويُسترد المبلغ تلقائياً للمشتري مع إعادة الكمية إلى مخزون المنتج.",
           "بعد تأكيد الشحن، يمتلك المشتري مهلة 12 يوماً لتأكيد الاستلام أو فتح نزاع في حال وجود مشكلة.",
           "إذا لم يؤكد المشتري الاستلام ولم يفتح نزاعاً خلال 12 يوماً من الشحن، يُحوَّل المبلغ تلقائياً إلى البائع."
         ]
@@ -130,7 +130,7 @@ const DATA = {
       {
         h: "2. Currency & Pi-Only Transactions",
         items: [
-          "All listings and payments on Shopra are conducted exclusively in Pi (or Test-Pi during testing).",
+          "All listings and payments on Shopra are conducted exclusively in Pi (on Pi Testnet during testing and on Pi Network upon official launch).",
           "Requesting or accepting fiat currencies or non-Pi tokens is strictly prohibited.",
           "Order funds are held until shipment is fulfilled and receipt is confirmed or the protection window expires."
         ]
@@ -138,7 +138,7 @@ const DATA = {
       {
         h: "3. Shipping, Delivery & Automatic Settlement",
         items: [
-          "Sellers must ship orders and provide valid carrier and tracking details within 10 days of payment; otherwise, the order is cancelled and refunded automatically to the buyer.",
+          "Sellers must ship orders and provide valid carrier and tracking details within 10 days of payment; otherwise, the order is cancelled, refunded automatically to the buyer, and stock is restored.",
           "Once marked as shipped, the buyer has 12 days to confirm receipt or open a dispute.",
           "If the buyer neither confirms receipt nor opens a dispute within 12 days of shipment, funds are released automatically to the seller."
         ]
