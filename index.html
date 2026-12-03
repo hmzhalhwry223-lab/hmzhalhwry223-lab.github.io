@@ -445,7 +445,7 @@ async function pay(amount, memo, metadata) {
       {
         onReadyForServerApproval: async id => {
           try { await api("/api/pi/approve", { paymentId: id }, true); }
-          catch (e) { setStatus("Approve error: " + e.message); }
+          catch (e) { setStatus("Approve error: " + e.message); alert("Approve error: " + e.message); }
         },
         onReadyForServerCompletion: async (id, txid) => {
           try {
@@ -454,13 +454,20 @@ async function pay(amount, memo, metadata) {
             if (metadata.itemIds) { cart = cart.filter(i => !metadata.itemIds.includes(i.id)); saveCart(); renderCartLabel(); }
             await loadProducts();
             refreshBadge();
-          } catch (e) { setStatus("Complete error: " + e.message); }
+          } catch (e) { setStatus("Complete error: " + e.message); alert("Complete error: " + e.message); }
         },
-        onCancel: () => setStatus(t("cancelled")),
-        onError: e => setStatus("Error: " + (e && e.message ? e.message : e))
+        onCancel: id => {
+          // نخبر الـ Worker ليحرّر المخزون المحجوز
+          api("/api/pi/cancel", { paymentId: id }, true).catch(() => {});
+          setStatus(t("cancelled"));
+        },
+        onError: (e, p) => {
+          if (p && p.identifier && !(p.transaction && p.transaction.txid)) api("/api/pi/cancel", { paymentId: p.identifier }, true).catch(() => {});
+          setStatus("Error: " + (e && e.message ? e.message : e));
+        }
       }
     );
-  } catch (e) { setStatus("Error: " + (e && e.message ? e.message : e)); }
+  } catch (e) { setStatus("Error: " + (e && e.message ? e.message : e)); alert("Error: " + (e && e.message ? e.message : e)); }
 }
 
 let shipCb = null;
