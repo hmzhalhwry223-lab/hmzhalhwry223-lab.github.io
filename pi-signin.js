@@ -16,9 +16,25 @@
   let clicked = false;
   document.addEventListener("click", () => { clicked = true; }, true);
 
-  function go() {
+  async function go() {
     const state = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("");
     localStorage.setItem(STATE_KEY, state);
+    // الطريقة الرسمية: Pi.signIn من الـ SDK، وإذا فشلت نرجع للرابط اليدوي
+    try {
+      if (!window.Pi) {
+        await new Promise((ok, no) => {
+          const s = document.createElement("script");
+          s.src = "https://sdk.minepi.com/pi-sdk.js";
+          s.onload = ok; s.onerror = no;
+          document.head.appendChild(s);
+        });
+      }
+      try { Pi.init({ version: "2.0" }); } catch (e) {}
+      if (typeof Pi.signIn === "function") {
+        Pi.signIn({ clientId: CLIENT_ID, redirectUri: REDIRECT_URI, scopes: ["username"], state: state });
+        return;
+      }
+    } catch (e) {}
     const u = new URL("https://accounts.pinet.com/oauth/authorize");
     u.searchParams.set("response_type", "token");
     u.searchParams.set("client_id", CLIENT_ID);
