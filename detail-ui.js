@@ -26,7 +26,13 @@
     ".buybar .bp small{display:block;font-size:11px;color:var(--mut)}" +
     ".buybar .bp strong{font-size:16px;color:var(--tx)}" +
     ".buybar .pay,.buybar .gold{padding:12px 14px;border-radius:13px;font-size:14px}" +
-    ".editbtn{width:100%;margin-top:14px;padding:12px;font-size:14px}";
+    ".editbtn{width:100%;margin-top:14px;padding:12px;font-size:14px}" +
+    ".qty{display:flex;align-items:center;gap:6px;direction:ltr}" +
+    ".qty input{flex:1;min-width:0;text-align:center}" +
+    ".qb{flex:none;width:46px;height:46px;border-radius:12px;background:var(--soft);color:var(--tx);border:1px solid var(--softln);font-size:22px;font-weight:800;line-height:1;cursor:pointer}" +
+    ".qb:active{transform:scale(.94)}" +
+    ".vst .qty input{flex:none;width:64px}" +
+    ".vst .qb{width:40px;height:40px;font-size:20px}";
   document.head.appendChild(st);
 
   showDetail = function (id, keepScroll) {
@@ -61,6 +67,23 @@
   };
   if (openId) showDetail(openId, true);
 
+  /* ---------- حقل كمية مع زري − و + ---------- */
+  function stepper(inputHtml) {
+    return '<div class="qty">' +
+      '<button type="button" class="qb" data-qstep="-1" aria-label="-">−</button>' +
+      inputHtml +
+      '<button type="button" class="qb" data-qstep="1" aria-label="+">+</button>' +
+      "</div>";
+  }
+
+  function stepQty(btn) {
+    var inp = btn.parentNode.querySelector("input");
+    if (!inp) return;
+    var max = Number(inp.max) || 9999;
+    var n = Math.floor(Number(inp.value) || 0) + Number(btn.dataset.qstep);
+    inp.value = Math.min(max, Math.max(0, n));
+  }
+
   /* ---------- نافذة تعديل المنتج ---------- */
   function openEdit(id) {
     var p = products.find(function (x) { return x.id === id; });
@@ -70,9 +93,12 @@
     var stockHtml = p.variants
       ? '<div class="fg"><label>' + esc(t("vStockT")) + '</label><div id="pEVar">' +
         Object.keys(p.variants.stock).map(function (k) {
-          return '<div class="vst"><span>' + esc(k.split("|").join(" / ")) + '</span><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-evk="' + esc(k) + '" value="' + (Number(p.variants.stock[k]) || 0) + '"></div>';
+          return '<div class="vst"><span>' + esc(k.split("|").join(" / ")) + "</span>" +
+            stepper('<input type="number" min="0" max="9999" step="1" inputmode="numeric" data-evk="' + esc(k) + '" value="' + (Number(p.variants.stock[k]) || 0) + '">') +
+            "</div>";
         }).join("") + "</div></div>"
-      : '<div class="fg"><label>' + esc(X("الكمية المتوفرة", "Available quantity")) + '</label><input id="pEStock" type="number" step="1" min="0" max="9999" inputmode="numeric" value="' + p.stock + '"></div>';
+      : '<div class="fg"><label>' + esc(X("الكمية المتوفرة", "Available quantity")) + "</label>" +
+        stepper('<input id="pEStock" type="number" step="1" min="0" max="9999" inputmode="numeric" value="' + p.stock + '">') + "</div>";
     var curImg = p.img ? '<img id="pEPrev" class="prev" alt="" src="' + esc(p.img) + '">' : '<img id="pEPrev" class="prev" alt="" hidden>';
     modal(X("تعديل المنتج", "Edit product"),
       '<div class="fg"><label>' + esc(t("name")) + '</label><input id="pETitle" maxlength="80" value="' + esc(p.title) + '"></div>' +
@@ -135,9 +161,11 @@
   }
 
   document.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-edit],[data-esave]");
+    var b = e.target.closest("[data-edit],[data-esave],[data-qstep]");
     if (!b) return;
-    if (b.dataset.edit) openEdit(b.dataset.edit); else saveEdit();
+    if (b.dataset.qstep) stepQty(b);
+    else if (b.dataset.edit) openEdit(b.dataset.edit);
+    else saveEdit();
   });
   document.addEventListener("change", function (e) {
     if (e.target && e.target.id === "pEImg") pickEditImage(e.target);
