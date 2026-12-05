@@ -37,6 +37,7 @@ li{margin-bottom:6px}
 .note{background:var(--soft);border:1px solid var(--softln);border-radius:14px;padding:12px 14px;margin-top:18px;font-size:13.5px;color:var(--tx)}
 footer{text-align:center;font-size:12px;color:var(--mut);margin-top:24px}
 footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
+.blk+.blk{margin-top:30px;padding-top:26px;border-top:3px solid var(--softln)}
 </style>
 </head>
 <body>
@@ -44,7 +45,6 @@ footer a{color:var(--tx);font-weight:700;text-decoration:none;margin:0 8px}
   <div class="bar">
     <div class="ctl">
       <button id="themeBtn" class="chip" aria-label="dark mode">🌙</button>
-      <select id="lang" class="chip" aria-label="language"><option value="ar">العربية</option><option value="en">English</option></select>
     </div>
     <a class="brand" href="index.html">Shopra <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 10V7a3 3 0 0 1 6 0v3"/></svg></div></a>
   </div>
@@ -86,7 +86,8 @@ const DATA = {
         items: [
           "يُستخدم رقم الهاتف حصراً للتواصل وتنسيق التوصيل وتسليم الطلب للمشتري؛ ولا يُستخدم للإعلانات أو الرسائل الترويجية أو يُباع لأي طرف ثالث.",
           "إتمام عمليات الدفع والتحقق منها وتنفيذ التحويلات أو الاستردادات المرتبطة بالطلبات.",
-          "تمكين البائع والمشتري من متابعة حالة الشحن والتوصيل وحل النزاعات، ومنع الاحتيال والالتزام بسياسات Pi Network."
+          "تمكين البائع والمشتري من متابعة حالة الشحن والتوصيل وحل النزاعات، ومنع الاحتيال والالتزام بسياسات Pi Network.",
+          "تُشارك بيانات التوصيل (الاسم والهاتف والعنوان) مع بائع الطلب فقط لغرض الشحن والتسليم."
         ]
       },
       {
@@ -127,7 +128,8 @@ const DATA = {
         items: [
           "Phone numbers are used strictly for delivery coordination and order fulfillment; they are never used for marketing or sold to third parties.",
           "Processing, approving, completing, settling, or refunding Pi payments and orders.",
-          "Enabling order tracking, delivery coordination, and dispute resolution between buyers and sellers while preventing fraud and meeting Pi Network standards."
+          "Enabling order tracking, delivery coordination, and dispute resolution between buyers and sellers while preventing fraud and meeting Pi Network standards.",
+          "Delivery details (name, phone, address) are shared only with the seller of your order, for shipping and delivery."
         ]
       },
       {
@@ -157,37 +159,31 @@ function toggleTheme() {
   try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
   themeIcon();
 }
-function render() {
-  const d = DATA[lang];
-  document.documentElement.lang = lang;
-  document.documentElement.dir = d.dir;
-  $("lang").value = lang;
-  $("fHome").textContent = d.fHome;
-  $("fTos").textContent = d.fTos;
-  $("content").innerHTML = `
-    <div class="top">
-      <a class="back" href="index.html">${d.back}</a>
-      <span class="date">${d.date}</span>
-    </div>
-    <h1>${d.title}</h1>
-    <p class="intro">${d.intro}</p>
-    ${d.sections.map(s => `
+function sectionsHtml(d) {
+  return d.sections.map(s => `
       <section>
         <h2>${s.h}</h2>
         ${s.p ? `<p>${s.p}</p>` : ""}
         ${s.items ? `<ul>${s.items.map(i => `<li>${i}</li>`).join("")}</ul>` : ""}
       </section>
-    `).join("")}
+    `).join("");
+}
+function block(d, code, first) {
+  return `<div class="blk" lang="${code}" dir="${d.dir}">
+    ${first ? `<div class="top"><a class="back" href="index.html">${DATA.ar.back} / ${DATA.en.back}</a><span class="date">${DATA.ar.date} / ${DATA.en.date}</span></div>` : ""}
+    <h1>${d.title}</h1>
+    <p class="intro">${d.intro}</p>
+    ${sectionsHtml(d)}
     <div class="note">${d.note}</div>
-  `;
+  </div>`;
+}
+function render() {
+  $("fHome").textContent = DATA.ar.fHome + " / " + DATA.en.fHome;
+  $("fTos").textContent = DATA.ar.fTos + " / " + DATA.en.fTos;
+  $("content").innerHTML = block(DATA.ar, "ar", true) + block(DATA.en, "en", false);
 }
 
 $("themeBtn").addEventListener("click", toggleTheme);
-$("lang").addEventListener("change", e => {
-  lang = e.target.value === "en" ? "en" : "ar";
-  try { localStorage.setItem(LANG_KEY, lang); } catch (x) {}
-  render();
-});
 
 themeIcon();
 render();
