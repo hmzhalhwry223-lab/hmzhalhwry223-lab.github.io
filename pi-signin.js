@@ -1,6 +1,21 @@
 /* Sign in with Pi للمتصفحات العادية. داخل Pi Browser لا يغيّر شيئاً. */
 (function () {
   "use strict";
+
+  // Shopra لا يستعمل wallet_address (التحويلات تتم عبر uid)، فنشيله من صلاحيات تسجيل الدخول.
+  // يعمل داخل Pi Browser وخارجه، لذلك هو قبل الخروج المبكر تحته.
+  try {
+    if (window.Pi && typeof Pi.authenticate === "function" && !Pi.authenticate.__noWallet) {
+      var origAuth = Pi.authenticate.bind(Pi);
+      var wrapped = function (scopes, onIncomplete) {
+        var s = (Array.isArray(scopes) ? scopes : []).filter(function (x) { return x !== "wallet_address"; });
+        return origAuth(s, onIncomplete);
+      };
+      wrapped.__noWallet = true;
+      Pi.authenticate = wrapped;
+    }
+  } catch (e) { /* إذا ما انسمح بالتعديل، يضل السلوك القديم ولا يتأثر شي */ }
+
   if (/PiBrowser|Pi Browser/i.test(navigator.userAgent)) return;
 
   const CLIENT_ID = "qIlsJdtifkFY1YIHWGCNOvjaE_y4nd22mrFrkWOAsAI";
