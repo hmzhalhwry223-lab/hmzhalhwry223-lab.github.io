@@ -4,7 +4,7 @@
   if (/PiBrowser|Pi Browser/i.test(navigator.userAgent)) return;
 
   const CLIENT_ID = "qIlsJdtifkFY1YIHWGCNOvjaE_y4nd22mrFrkWOAsAI";
-  const REDIRECT_URI = "https://hmzhalhwry223-lab.github.io"; // لازم يطابق البوابة حرفياً
+  const REDIRECT_URI = "https://hmzhalhwry223-lab.github.io/index.html"; // لازم يطابق البوابة حرفياً
   const STATE_KEY = "shopra_oauth_state", TOKEN_KEY = "shopra_web_token";
 
   const TXT = {
